@@ -2066,8 +2066,8 @@ kbd {
   .search-trigger span { display: inline; font-size: 12px; }
   .search-trigger kbd { display: none; }
   .search-trigger svg { width: 17px; height: 17px; }
-  .menu-toggle { display: grid; width: 32px; height: 32px; }
-  .menu-glyph { width: 15px; gap: 3px; }
+  .menu-toggle { display: grid; width: 44px; height: 44px; }
+  .menu-glyph { width: 17px; gap: 3px; }
   .mobile-menu.is-open { display: grid; animation: menu-in 0.2s ease both; }
   .home-layout { grid-template-columns: 1fr; }
   .home-aside {
@@ -2112,10 +2112,11 @@ kbd {
   .internal-links a { padding: 7px 9px; font-size: 12px; }
   .search-trigger { width: auto; height: 40px; gap: 7px; padding: 0 12px 0 10px; }
   .search-trigger span { font-size: 11.5px; }
+  .search-trigger svg { width: 16px; height: 16px; }
   .nav-icon,
   .theme-toggle { width: 36px; height: 36px; }
-  .menu-toggle { width: 30px; height: 30px; }
-  .menu-glyph { width: 14px; gap: 3px; }
+  .menu-toggle { width: 40px; height: 40px; }
+  .menu-glyph { width: 16px; gap: 3px; }
   .hero-copy h1 { font-size: clamp(38px, 11vw, 52px); }
   .hero-sub { font-size: clamp(20px, 5.6vw, 26px); }
   .hero-copy > p { font-size: 14px; }
@@ -2159,6 +2160,7 @@ kbd {
 }
 
 @media (max-width: 480px) {
+  .internal-links a { padding: 6px 8px; font-size: 11.5px; }
   .search-trigger {
     width: 40px;
     height: 40px;
@@ -2168,7 +2170,9 @@ kbd {
   }
   .search-trigger span,
   .search-trigger kbd { display: none; }
-  .search-trigger svg { width: 17px; height: 17px; }
+  .search-trigger svg { width: 16px; height: 16px; }
+  .menu-toggle { width: 40px; height: 40px; }
+  .menu-glyph { width: 16px; }
 }
 
 @media (max-width: 420px) {
@@ -2176,7 +2180,9 @@ kbd {
   .internal-links { gap: 1px; padding: 3px; }
   .internal-links a { padding: 6px 7px; font-size: 11.5px; }
   .search-trigger { width: 38px; height: 38px; padding: 0; }
-  .menu-toggle { width: 28px; height: 28px; }
+  .search-trigger svg { width: 15px; height: 15px; }
+  .menu-toggle { width: 38px; height: 38px; }
+  .menu-glyph { width: 15px; }
   .contact-strip { grid-template-columns: 1fr; }
   .hero-actions { gap: 10px; }
   .primary-button,
@@ -2191,5 +2197,7 @@ kbd {
   .internal-links { gap: 0; padding: 3px; }
   .internal-links a { padding: 5px; font-size: 10.5px; }
   .search-trigger { width: 36px; height: 36px; gap: 0; padding: 0; }
-  .menu-toggle { width: 26px; height: 26px; }
+  .search-trigger svg { width: 15px; height: 15px; }
+  .menu-toggle { width: 36px; height: 36px; }
+  .menu-glyph { width: 15px; }
 }
