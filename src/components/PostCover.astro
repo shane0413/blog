@@ -1,0 +1,24 @@
+---
+interface Props {
+  category?: string;
+  title?: string;
+  variant?: 'thumb' | 'hero';
+  class?: string;
+}
+
+const {
+  category = '随笔',
+  title,
+  variant = 'thumb',
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={['post-cover', `post-cover-${variant}`, className]} aria-hidden="true">
+  <span class="post-cover-kana">しぇーんの記録</span>
+  <span class="post-cover-star">✦</span>
+  {variant === 'hero' && <span class="post-cover-mark">記録</span>}
+  <span class="post-cover-category">{category}</span>
+  {title && <span class="post-cover-title">{title}</span>}
+  <span class="post-cover-label">SHANE'S BLOG</span>
+</div>

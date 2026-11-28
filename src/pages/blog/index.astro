@@ -1,86 +1,159 @@
 ---
 import { withBase } from '../../utils/paths';
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import PostCover from '../../components/PostCover.astro';
+import PostImage from '../../components/PostImage.astro';
+import { isPlaceholderImage } from '../../utils/images';
+import { readingTime } from '../../utils/posts';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
-const categories = [...new Set(posts.map((post) => post.data.category || '随笔'))];
+const categoryCounts = posts.reduce<Record<string, number>>((result, post) => {
+  const category = post.data.category || '随笔';
+  result[category] = (result[category] || 0) + 1;
+  return result;
+}, {});
+const categories = Object.keys(categoryCounts).sort(
+  (a, b) => categoryCounts[b] - categoryCounts[a],
+);
 const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))];
 const archives = posts.reduce<Record<string, number>>((result, post) => {
-	const year = post.data.pubDate.getUTCFullYear();
-	result[year] = (result[year] || 0) + 1;
-	return result;
+  const year = post.data.pubDate.getUTCFullYear();
+  result[year] = (result[year] || 0) + 1;
+  return result;
 }, {});
 ---
 
 <!doctype html>
 <html lang="zh-CN">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main class="content-main">
-			<header class="page-heading">
-				<span class="eyebrow">文章归档 · {posts.length} 篇</span>
-				<h1>探索笔记与思考</h1>
-				<p>技术笔记、工具记录与生活片段。</p>
-			</header>
-			<section class="archive-layout">
-				<div class="post-list">
-					{posts.map((post) => (
-						<article class="post-row">
-							<a href={withBase(`/blog/${post.id}/`)}>
-								{typeof post.data.heroImage === 'string' ? (
-									<img src={post.data.heroImage} alt="" width="720" height="360" loading="lazy" />
-								) : post.data.heroImage ? (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								) : null}
-								<div>
-									<div class="post-row-meta">
-										<span>{post.data.category || '随笔'}</span>
-										<time><FormattedDate date={post.data.pubDate} /></time>
-									</div>
-									<h2>{post.data.title}</h2>
-									<p>{post.data.description}</p>
-								</div>
-							</a>
-						</article>
-					))}
-				</div>
-				<aside class="archive-sidebar">
-					<div class="sidebar-card">
-						<h2>文章分类</h2>
-						<div class="category-list">
-							{categories.map((category) => (
-								<a href={withBase(`/categories/${encodeURIComponent(category)}/`)}>{category}</a>
-							))}
-						</div>
-					</div>
-					<div class="sidebar-card">
-						<h2>文章标签</h2>
-						<div class="tag-list">
-							{tags.map((tag) => <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}># {tag}</a>)}
-						</div>
-					</div>
-					<div class="sidebar-card">
-						<h2>存档</h2>
-						<div class="archive-list">
-							{Object.entries(archives).sort(([a], [b]) => Number(b) - Number(a)).map(([year, count]) => (
-								<a href={withBase(`/blog/archive/${year}/`)}><span>{year}</span><strong>{count}</strong></a>
-							))}
-						</div>
-					</div>
-				</aside>
-			</section>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <BaseHead title={`文章 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+  </head>
+  <body>
+    <Header />
+    <main class="content-main" id="main">
+      <header class="page-heading">
+        <span class="eyebrow">WRITING / {posts.length} 篇</span>
+        <h1>探索笔记与思考</h1>
+        <p>技术笔记、工具记录与生活片段。按分类筛选，或者直接往下读。</p>
+      </header>
+
+      <div class="filter-bar" role="group" aria-label="按分类筛选文章">
+        <button class="filter-chip" type="button" data-filter="全部" aria-pressed="true">
+          全部 <span>{posts.length}</span>
+        </button>
+        {categories.map((category) => (
+          <button class="filter-chip" type="button" data-filter={category} aria-pressed="false">
+            {category} <span>{categoryCounts[category]}</span>
+          </button>
+        ))}
+      </div>
+      <p class="filter-status" aria-live="polite">共 {posts.length} 篇文章</p>
+
+      <section class="archive-layout">
+        <div>
+          <div class="post-list">
+            {posts.map((post) => (
+              <article class="post-row" data-reveal data-category={post.data.category || '随笔'}>
+                <a href={withBase(`/blog/${post.id}/`)}>
+                  {post.data.heroImage && !isPlaceholderImage(post.data.heroImage) ? (
+                    <PostImage
+                      src={post.data.heroImage}
+                      alt=""
+                      width={720}
+                      height={360}
+                      class="post-image"
+                    />
+                  ) : (
+                    <PostCover category={post.data.category || '随笔'} />
+                  )}
+                  <div>
+                    <div class="post-row-meta">
+                      <span>{post.data.category || '随笔'}</span>
+                      <FormattedDate date={post.data.pubDate} />
+                      <em>{readingTime(post.body)} MIN READ</em>
+                    </div>
+                    <h2>{post.data.title}</h2>
+                    <p>{post.data.description}</p>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+          <p class="empty-state" hidden>这个分类下还没有文章，换一个看看吧。</p>
+        </div>
+
+        <aside class="archive-sidebar">
+          <div class="sidebar-card" data-reveal>
+            <h2>文章分类</h2>
+            <div class="category-list">
+              {categories.map((category) => (
+                <a href={withBase(`/categories/${encodeURIComponent(category)}/`)}>{category}</a>
+              ))}
+            </div>
+          </div>
+          <div class="sidebar-card" data-reveal>
+            <h2>文章标签</h2>
+            <div class="tag-list">
+              {tags.map((tag) => <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}># {tag}</a>)}
+            </div>
+          </div>
+          <div class="sidebar-card" data-reveal>
+            <h2>存档</h2>
+            <div class="archive-list">
+              {Object.entries(archives)
+                .sort(([a], [b]) => Number(b) - Number(a))
+                .map(([year, count]) => (
+                  <a href={withBase(`/blog/archive/${year}/`)}><span>{year}</span><strong>{count}</strong></a>
+                ))}
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <Footer />
+    <script>
+      const chips = [...document.querySelectorAll<HTMLButtonElement>('.filter-chip')];
+      const rows = [...document.querySelectorAll<HTMLElement>('.post-row')];
+      const status = document.querySelector<HTMLElement>('.filter-status');
+      const empty = document.querySelector<HTMLElement>('.empty-state');
+
+      const apply = (category: string, updateUrl = true) => {
+        const active = category || '全部';
+        let visible = 0;
+        for (const row of rows) {
+          const show = active === '全部' || row.dataset.category === active;
+          row.classList.toggle('is-hidden', !show);
+          if (show) visible += 1;
+        }
+        for (const chip of chips) {
+          chip.setAttribute('aria-pressed', String(chip.dataset.filter === active));
+        }
+        if (empty) empty.hidden = visible > 0;
+        if (status) {
+          status.textContent =
+            active === '全部' ? `共 ${rows.length} 篇文章` : `「${active}」共 ${visible} 篇文章`;
+        }
+        if (updateUrl) {
+          const url = new URL(window.location.href);
+          if (active === '全部') url.searchParams.delete('category');
+          else url.searchParams.set('category', active);
+          history.replaceState({}, '', url);
+        }
+      };
+
+      for (const chip of chips) {
+        chip.addEventListener('click', () => apply(chip.dataset.filter || '全部'));
+      }
+
+      const initial = new URL(window.location.href).searchParams.get('category');
+      apply(initial || '全部', false);
+    </script>
+  </body>
 </html>

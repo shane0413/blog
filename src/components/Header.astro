@@ -3,12 +3,19 @@ import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 import SearchDialog from './SearchDialog.astro';
 import { withBase } from '../utils/paths';
+import { FaMoon, FaRss, FaSun } from 'react-icons/fa';
 ---
+<a class="skip-link" href="#main">跳到主要内容</a>
 <header class="site-header">
   <nav class="site-nav" aria-label="主导航">
     <a class="brand" href={withBase('/')} aria-label={SITE_TITLE}>
-      <span class="brand-word">SHANE<span class="brand-period">.</span></span>
+      <span class="brand-seal" aria-hidden="true">S</span>
+      <span class="brand-text">
+        <span class="brand-word">SHANE<span class="brand-dot">.</span></span>
+        <span class="brand-kana">シェーンの個人サイト</span>
+      </span>
     </a>
+
     <div class="internal-links">
       <HeaderLink href="/">首页</HeaderLink>
       <HeaderLink href="/blog/">文章</HeaderLink>
@@ -18,26 +25,100 @@ import { withBase } from '../utils/paths';
       <HeaderLink href="/friends/">友链</HeaderLink>
       <HeaderLink href="/about/">关于</HeaderLink>
     </div>
+
     <div class="nav-actions">
       <SearchDialog />
+      <a class="nav-icon rss-link" href={withBase('/rss.xml')} aria-label="RSS 订阅" title="RSS 订阅">
+        <FaRss aria-hidden="true" />
+      </a>
       <button class="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">
-        <span class="theme-glyph" aria-hidden="true">◐</span>
+        <FaSun className="theme-icon theme-icon-sun" aria-hidden="true" />
+        <FaMoon className="theme-icon theme-icon-moon" aria-hidden="true" />
+      </button>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="打开菜单"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+      >
+        <span class="menu-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
     </div>
   </nav>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <div class="mobile-menu-links">
+      <HeaderLink href="/archive/" class="mobile-link">归档</HeaderLink>
+      <HeaderLink href="/friends/" class="mobile-link">友链</HeaderLink>
+      <HeaderLink href="/about/" class="mobile-link">关于</HeaderLink>
+      <a class="mobile-link" href={withBase('/rss.xml')}>RSS 订阅</a>
+      <button class="mobile-theme" type="button" data-mobile-theme>
+        <span class="mobile-theme-label">切换深色模式</span>
+        <span class="mobile-theme-icon">
+          <FaSun className="theme-icon theme-icon-sun" aria-hidden="true" />
+          <FaMoon className="theme-icon theme-icon-moon" aria-hidden="true" />
+        </span>
+      </button>
+    </div>
+    <p class="mobile-menu-note">シェーンの個人サイト · 日々の記録</p>
+  </div>
 </header>
 <script>
   const root = document.documentElement;
-  const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const themeToggles = document.querySelectorAll<HTMLButtonElement>('.theme-toggle, [data-mobile-theme]');
 
-  toggle?.addEventListener('click', () => {
-    const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = nextTheme;
-    root.style.colorScheme = nextTheme;
-    try {
-      localStorage.setItem('theme', nextTheme);
-    } catch {
-      // Theme switching still works when storage is unavailable.
+  for (const toggle of themeToggles) {
+    toggle.addEventListener('click', () => {
+      const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = nextTheme;
+      root.style.colorScheme = nextTheme;
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (meta) meta.content = nextTheme === 'dark' ? '#121110' : '#f3efe6';
+      for (const label of document.querySelectorAll<HTMLElement>('.mobile-theme-label')) {
+        label.textContent = nextTheme === 'dark' ? '切换浅色模式' : '切换深色模式';
+      }
+      try {
+        localStorage.setItem('theme', nextTheme);
+      } catch {
+        // Theme switching still works when storage is unavailable.
+      }
+    });
+  }
+
+  const syncThemeLabel = () => {
+    for (const label of document.querySelectorAll<HTMLElement>('.mobile-theme-label')) {
+      label.textContent = root.dataset.theme === 'dark' ? '切换浅色模式' : '切换深色模式';
     }
+  };
+  syncThemeLabel();
+
+  const menuToggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const mobileMenu = document.querySelector<HTMLElement>('.mobile-menu');
+
+  const setMenu = (open: boolean) => {
+    if (!menuToggle || !mobileMenu) return;
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    mobileMenu.hidden = !open;
+    mobileMenu.classList.toggle('is-open', open);
+  };
+
+  menuToggle?.addEventListener('click', () => {
+    setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenu(false);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!mobileMenu || mobileMenu.hidden) return;
+    const target = event.target as Node;
+    if (!mobileMenu.contains(target) && !menuToggle?.contains(target)) setMenu(false);
+  });
+
+  window.matchMedia('(min-width: 901px)').addEventListener('change', (event) => {
+    if (event.matches) setMenu(false);
   });
 </script>

@@ -13,6 +13,11 @@ export default defineConfig({
   site: 'https://shaneblog.pages.dev',
   integrations: [mdx(), sitemap(), react()],
 
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'viewport',
+  },
+
   fonts: [
       {
           provider: fontProviders.local(),

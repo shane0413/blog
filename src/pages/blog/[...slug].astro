@@ -1,20 +1,61 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { readingTime } from '../../utils/posts';
+
+type PostLink = { id: string; title: string; category?: string };
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
-}
-type Props = CollectionEntry<'blog'>;
+  const sorted = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
 
-const post = Astro.props;
-const { Content } = await render(post);
+  return sorted.map((post, index) => {
+    const older = sorted[index + 1] ?? null;
+    const newer = sorted[index - 1] ?? null;
+    const tags = post.data.tags || [];
+    const related = sorted
+      .filter(
+        (candidate) =>
+          candidate.id !== post.id &&
+          (candidate.data.category === post.data.category ||
+            (candidate.data.tags || []).some((tag) => tags.includes(tag))),
+      )
+      .slice(0, 3);
+
+    const toLink = (entry: CollectionEntry<'blog'> | null): PostLink | null =>
+      entry ? { id: entry.id, title: entry.data.title, category: entry.data.category } : null;
+
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        older: toLink(older),
+        newer: toLink(newer),
+        related: related.map((entry) => toLink(entry) as PostLink),
+      },
+    };
+  });
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  older: PostLink | null;
+  newer: PostLink | null;
+  related: PostLink[];
+}
+
+const { post, older, newer, related } = Astro.props;
+const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data}>
-	<Content />
+<BlogPost
+  {...post.data}
+  headings={headings}
+  older={older}
+  newer={newer}
+  related={related}
+  minutes={readingTime(post.body)}
+>
+  <Content />
 </BlogPost>

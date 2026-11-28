@@ -1,43 +1,164 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PostCover from '../components/PostCover.astro';
+import PostImage from '../components/PostImage.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { isPlaceholderImage } from '../utils/images';
 import { withBase } from '../utils/paths';
+import { FaClock, FaLayerGroup } from 'react-icons/fa';
 
-type Props = CollectionEntry<'blog'>['data'];
-const { title, description, pubDate, updatedDate, heroImage, category = '随笔', tags = [] } = Astro.props;
+type PostLink = { id: string; title: string; category?: string };
+
+type Props = CollectionEntry<'blog'>['data'] & {
+  headings?: MarkdownHeading[];
+  older?: PostLink | null;
+  newer?: PostLink | null;
+  related?: PostLink[];
+  minutes?: number;
+};
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  category = '随笔',
+  tags = [],
+  headings = [],
+  older = null,
+  newer = null,
+  related = [],
+  minutes = 1,
+} = Astro.props;
 ---
 <!doctype html>
 <html lang="zh-CN">
   <head><BaseHead title={`${title} · Shane`} description={description} /></head>
   <body>
     <Header />
-    <main class="content-main post-layout">
-      <article>
-        {typeof heroImage === 'string' ? (
-          <div class="hero-image"><img src={heroImage} alt={`${title} 配图`} width="1200" height="600" /></div>
-        ) : heroImage ? (
-          <div class="hero-image"><Image width={1200} height={600} src={heroImage} alt={`${title} 配图`} /></div>
-        ) : null}
-        <div class="prose">
-          <header class="title">
-            <a class="post-category" href={withBase(`/categories/${encodeURIComponent(category)}/`)}>{category}</a>
-            <h1>{title}</h1>
-            <div class="post-meta-line">
-              <time datetime={pubDate.toISOString()}><FormattedDate date={pubDate} /></time>
-              {updatedDate && <span>更新于 <FormattedDate date={updatedDate} /></span>}
+    <div class="reading-progress" aria-hidden="true"><i></i></div>
+    <main class="content-main post-layout" id="main">
+      <div class="post-grid">
+        <article class="article-col">
+          <div class="hero-image">
+            {heroImage && !isPlaceholderImage(heroImage) ? (
+              <PostImage src={heroImage} alt={`${title} 配图`} width={1200} height={630} loading="eager" />
+            ) : (
+              <PostCover variant="hero" category={category} />
+            )}
+          </div>
+          <div class="prose">
+            <header class="title">
+              <a class="post-category" href={withBase(`/categories/${encodeURIComponent(category)}/`)}>{category}</a>
+              <h1>{title}</h1>
+              <div class="post-meta-line">
+                <span><FaClock aria-hidden="true" />{minutes} 分钟阅读</span>
+                <span><FormattedDate date={pubDate} /></span>
+                {updatedDate && <span>更新于 <FormattedDate date={updatedDate} /></span>}
+              </div>
+              {tags.length > 0 && (
+                <div class="post-tags">
+                  {tags.map((tag) => <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}># {tag}</a>)}
+                </div>
+              )}
+              <hr />
+            </header>
+
+            <div class="toc-inline">
+              <TableOfContents headings={headings} collapsible />
             </div>
-            {tags.length > 0 && <div class="post-tags">{tags.map((tag) => <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}># {tag}</a>)}</div>}
-            <hr />
-          </header>
-          <div class="article-content"><slot /></div>
-          <nav class="post-end-nav" aria-label="文章导航"><a href={withBase('/blog/')}>← 返回文章列表</a><a href={withBase('/about/')}>关于作者 ↗</a></nav>
-        </div>
-      </article>
+
+            <div class="article-content"><slot /></div>
+
+            <nav class="post-end-nav" aria-label="文章导航">
+              {older ? (
+                <a class="post-nav-card" href={withBase(`/blog/${older.id}/`)}>
+                  <small>← 较早一篇</small>
+                  <strong>{older.title}</strong>
+                </a>
+              ) : <span class="post-nav-card is-empty" aria-hidden="true"></span>}
+              {newer ? (
+                <a class="post-nav-card next" href={withBase(`/blog/${newer.id}/`)}>
+                  <small>较新一篇 →</small>
+                  <strong>{newer.title}</strong>
+                </a>
+              ) : <span class="post-nav-card is-empty" aria-hidden="true"></span>}
+            </nav>
+
+            {related.length > 0 && (
+              <section class="related-posts" aria-labelledby="related-title">
+                <h2 id="related-title"><FaLayerGroup aria-hidden="true" /> 相关文章</h2>
+                <div class="related-grid">
+                  {related.map((post) => (
+                    <a class="related-card" href={withBase(`/blog/${post.id}/`)}>
+                      <span>{post.category || '随笔'}</span>
+                      <strong>{post.title}</strong>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <div class="about-back"><a href={withBase('/blog/')}>← 返回文章列表</a></div>
+          </div>
+        </article>
+
+        <aside class="post-aside">
+          <TableOfContents headings={headings} />
+          <div class="author-card">
+            <img src={withBase('/imgs/shane-pfp.png')} alt="Shane 的头像" width="52" height="52" />
+            <span>ABOUT THE AUTHOR</span>
+            <strong>Shane</strong>
+            <p>一个喜欢 Linux、网络和二次元的个人开发者。</p>
+            <a href={withBase('/about/')}>关于我 →</a>
+          </div>
+        </aside>
+      </div>
     </main>
     <Footer />
+    <script>
+      const bar = document.querySelector<HTMLElement>('.reading-progress i');
+      const article = document.querySelector<HTMLElement>('.article-content');
+
+      const updateProgress = () => {
+        if (!bar || !article) return;
+        const top = article.getBoundingClientRect().top + window.scrollY;
+        const distance = Math.max(article.offsetHeight - window.innerHeight * 0.65, 1);
+        const pct = ((window.scrollY - top + 120) / distance) * 100;
+        bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+      updateProgress();
+
+      for (const pre of document.querySelectorAll<HTMLElement>('.article-content pre')) {
+        const code = pre.querySelector('code');
+        if (!code) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'copy-button';
+        button.textContent = '复制';
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(code.innerText);
+            button.textContent = '已复制 ✓';
+            button.classList.add('is-copied');
+          } catch {
+            button.textContent = '复制失败';
+          }
+          window.setTimeout(() => {
+            button.textContent = '复制';
+            button.classList.remove('is-copied');
+          }, 1600);
+        });
+        pre.append(button);
+      }
+    </script>
   </body>
 </html>

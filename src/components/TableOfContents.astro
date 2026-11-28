@@ -1,0 +1,63 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  collapsible?: boolean;
+}
+
+const { headings, collapsible = false } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{items.length > 0 && (
+  collapsible ? (
+    <details class="toc toc-collapsible">
+      <summary class="toc-title">
+        <span>目录 / ON THIS PAGE</span>
+        <span class="toc-toggle" aria-hidden="true">＋</span>
+      </summary>
+      <ul class="toc-list">
+        {items.map((heading) => (
+          <li>
+            <a class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ) : (
+    <nav class="toc" aria-label="文章目录">
+      <p class="toc-title">ON THIS PAGE</p>
+      <ul class="toc-list">
+        {items.map((heading) => (
+          <li>
+            <a class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+)}
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-list a')];
+  if (links.length) {
+    const targets = links
+      .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+      .filter((target): target is HTMLElement => Boolean(target));
+
+    const update = () => {
+      const offset = 132;
+      let current: HTMLElement | null = null;
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top <= offset) current = target;
+      }
+      for (const link of links) {
+        link.classList.toggle('active', current !== null && link.hash === `#${current.id}`);
+      }
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+</script>

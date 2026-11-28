@@ -1,22 +1,79 @@
 ---
-import { withBase } from '../utils/paths';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import FriendIcon from '../components/FriendIcon';
 import { FiExternalLink } from 'react-icons/fi';
+import { FaApple, FaEnvelope, FaGithub, FaGlobe, FaTelegram } from 'react-icons/fa';
+import { SiAstro } from 'react-icons/si';
+import type { IconType } from 'react-icons';
 import { SITE_TITLE } from '../consts';
-type FriendIconName = 'github' | 'astro' | 'telegram' | 'apple' | 'blog';
-const friends: Array<{name: string; url: string; desc: string; icon: FriendIconName}> = [
- {name:'GitHub',url:'https://github.com/',desc:'代码托管与开源协作',icon:'github'},
- {name:'Astro',url:'https://astro.build/',desc:'内容驱动的现代 Web 框架',icon:'astro'},
- {name:'Telegram',url:'https://telegram.org/',desc:'快速、简洁、开放的即时通讯',icon:'telegram'},
- {name:'Apple',url:'https://www.apple.com/',desc:'科技与设计的灵感来源',icon:'apple'},
- {name:'Suloulong blog',url:'https://blog.suloulong.ccwu.cc',desc:'站长一个好朋友的博客',icon:'blog'}
+import { withBase } from '../utils/paths';
+
+type Friend = { name: string; url: string; desc: string } & (
+  | { icon: IconType }
+  | { image: string }
+);
+
+const friends: Friend[] = [
+  { name: 'GitHub', url: 'https://github.com/', desc: '代码托管与开源协作', icon: FaGithub },
+  { name: 'Astro', url: 'https://astro.build/', desc: '内容驱动的现代 Web 框架', icon: SiAstro },
+  { name: 'Telegram', url: 'https://telegram.org/', desc: '快速、简洁、开放的即时通讯', icon: FaTelegram },
+  { name: 'Apple', url: 'https://www.apple.com/', desc: '科技与设计的灵感来源', icon: FaApple },
+  { name: 'Suloulong blog', url: 'https://blog.suloulong.ccwu.cc', desc: '站长一个好朋友的博客', icon: FaGlobe },
+  { name: 'COCODUCK', url: 'https://cocoduck.cc/', desc: '站长使用的 VPN 机场', image: withBase('/imgs/cocoduck.png') },
+  { name: 'didipifa', url: 'https://didipifa.com/', desc: '站长推荐的 Telegram 接码平台', image: withBase('/imgs/didipifa.png') },
 ];
 ---
-<!doctype html><html lang="zh-CN"><head><BaseHead title={`友情链接 · ${SITE_TITLE}`} description="一些值得访问的网站与工具。" /></head>
-<body><Header /><main class="content-main"><header class="page-heading"><span class="eyebrow">FRIENDS / LINKS</span><h1>好站值得分享。</h1><p>这里收录我常用、喜欢或觉得值得探索的网站。</p></header>
-<div class="friends-page-grid">{friends.map(friend=><a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer"><span class="friend-avatar"><FriendIcon name={friend.icon} /></span><span class="friend-details"><strong>{friend.name}</strong><small>{friend.desc}</small><small class="friend-url">{friend.url}</small></span><span class="friend-link-arrow"><FiExternalLink aria-hidden="true" /></span></a>)}</div>
-<p style="margin-top:30px;color:var(--muted);font-size:14px">友情链接申请：请通过 Telegram 或邮件联系我，交换链接时请附上站点名称、网址和一句简介。</p>
-</main><Footer /></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title={`友情链接 · ${SITE_TITLE}`} description="一些值得访问的网站与工具。" />
+  </head>
+  <body>
+    <Header />
+    <main class="content-main" id="main">
+      <header class="page-heading">
+        <span class="eyebrow">FRIENDS / LINKS</span>
+        <h1>好站值得分享。</h1>
+        <p>这里收录我常用、喜欢或觉得值得探索的网站。</p>
+      </header>
+
+      <div class="friends-page-grid">
+        {friends.map((friend) => {
+          const Icon = 'icon' in friend ? friend.icon : null;
+          return (
+            <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer" data-reveal>
+              <span class:list={['friend-avatar', { 'is-image': 'image' in friend }]}>
+                {'image' in friend ? (
+                  <img src={friend.image} alt="" width="48" height="48" loading="lazy" />
+                ) : Icon ? (
+                  <Icon aria-hidden="true" />
+                ) : null}
+              </span>
+              <span class="friend-details">
+                <strong>{friend.name}</strong>
+                <small>{friend.desc}</small>
+                <small class="friend-url">{friend.url}</small>
+              </span>
+              <span class="friend-link-arrow"><FiExternalLink aria-hidden="true" /></span>
+            </a>
+          );
+        })}
+      </div>
+
+      <section class="friend-apply" data-reveal>
+        <h2>想交换链接？</h2>
+        <p>请通过 Telegram 或邮件联系我，附上站点名称、网址和一句简介。长期维护的站点都欢迎。</p>
+        <div class="friend-apply-actions">
+          <a class="primary-button" href="https://t.me/shane_0413" target="_blank" rel="noopener noreferrer">
+            <FaTelegram aria-hidden="true" /> Telegram
+          </a>
+          <a class="text-button" href="mailto:shane00413@gmail.com">
+            <FaEnvelope aria-hidden="true" /> 发邮件
+          </a>
+        </div>
+      </section>
+    </main>
+    <Footer />
+  </body>
+</html>

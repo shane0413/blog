@@ -4,6 +4,50 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
 import { withBase } from '../utils/paths';
+import {
+  FaBolt,
+  FaBookOpen,
+  FaCode,
+  FaEnvelope,
+  FaGithub,
+  FaLinux,
+  FaQq,
+  FaReact,
+  FaTelegram,
+} from 'react-icons/fa';
+import {
+  SiAstro,
+  SiMarkdown,
+  SiNodedotjs,
+  SiTailwindcss,
+  SiTypescript,
+  SiVite,
+} from 'react-icons/si';
+
+const now = [
+  { icon: FaLinux, title: '折腾 Linux', text: '装系统、修配置、和报错搏斗，痛并快乐着。' },
+  { icon: FaCode, title: '维护这个博客', text: '用 Astro 重新搭起来，持续打磨界面和功能。' },
+  { icon: FaBolt, title: '学习网络', text: '从 DNS 到自托管，慢慢把网络这块补上。' },
+  { icon: FaBookOpen, title: '追番与游戏', text: '番还没追完，星露谷也还没种完。' },
+];
+
+const stack = [
+  { icon: SiAstro, name: 'Astro' },
+  { icon: SiTypescript, name: 'TypeScript' },
+  { icon: FaReact, name: 'React' },
+  { icon: SiTailwindcss, name: 'Tailwind CSS' },
+  { icon: FaLinux, name: 'Linux' },
+  { icon: SiNodedotjs, name: 'Node.js' },
+  { icon: SiVite, name: 'Vite' },
+  { icon: SiMarkdown, name: 'Markdown' },
+];
+
+const interests = [
+  { title: 'Linux 与自托管', text: '喜欢把服务握在自己手里，也喜欢折腾各种发行版和配置。' },
+  { title: '编程与工具', text: '写点小脚本，研究好用的工具，顺便记录踩过的坑。' },
+  { title: '网络', text: '从协议到代理，从 DNS 到数据包，越了解越觉得有意思。' },
+  { title: '二次元', text: '看番、听歌、玩游戏。哔哩哔哩 (゜-゜)つロ 干杯~' },
+];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -12,21 +56,22 @@ import { withBase } from '../utils/paths';
   </head>
   <body>
     <Header />
-    <main class="content-main about-page">
+    <main class="content-main about-page" id="main">
       <header class="page-heading about-heading">
         <span class="eyebrow">ABOUT / SHANE</span>
-        <h1>关于我。</h1>
-        <p>我是一个热爱技术的个人开发者。</p>
+
+WELCOME / ようこそ        <h1>关于我。</h1>
+        <p>一个喜欢折腾的二次元个人开发者。</p>
       </header>
 
-      <section class="about-intro" aria-labelledby="about-intro-title">
+      <section class="about-intro" data-reveal aria-labelledby="about-intro-title">
         <div class="about-avatar-wrap">
           <img class="about-avatar" src={withBase('/imgs/shane-pfp.png')} alt="Shane 的头像" width="112" height="112" />
-          <span>SHANE</span>
+          <span>SHANE / シェーン</span>
         </div>
         <div class="about-copy">
-          <span class="eyebrow">A LITTLE INTRODUCTION</span>
-          <h2 id="about-intro-title">你好，我是 Shane。</h2>
+          <span class="eyebrow">HELLO, WORLD</span>
+          <h2 id="about-intro-title">你好，我是<span class="about-name">Shane</span>。</h2>
           <p>我来自中国大陆，是一个个人开发者。</p>
           <p>我是一个宅男，热爱技术，尤其喜欢 Linux、编程和网络这几个方向。</p>
           <p>除了技术，我也喜欢二次元 nayo~ 哔哩哔哩 (゜-゜)つロ 干杯~</p>
@@ -34,20 +79,75 @@ import { withBase } from '../utils/paths';
         </div>
       </section>
 
+      <section class="about-section" data-reveal aria-labelledby="about-now-title">
+        <div class="about-section-heading">
+          <span class="eyebrow">NOW / 現在</span>
+          <h2 id="about-now-title">最近在做什么。</h2>
+        </div>
+        <div class="now-grid">
+          {now.map(({ icon: Icon, title, text }) => (
+            <article class="now-card">
+              <Icon aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-      <section class="about-contact" aria-labelledby="about-contact-title">
+      <section class="about-section" data-reveal aria-labelledby="about-stack-title">
+        <div class="about-section-heading">
+          <span class="eyebrow">STACK / 道具箱</span>
+          <h2 id="about-stack-title">常用的工具。</h2>
+        </div>
+        <div class="stack-list">
+          {stack.map(({ icon: Icon, name }) => (
+            <span class="stack-chip"><Icon aria-hidden="true" />{name}</span>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section" data-reveal aria-labelledby="about-interest-title">
+        <div class="about-section-heading">
+          <span class="eyebrow">INTERESTS / 好きなこと</span>
+          <h2 id="about-interest-title">真正感兴趣的事。</h2>
+        </div>
+        <div class="about-interest-list">
+          {interests.map((item, index) => (
+            <article>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-contact" data-reveal aria-labelledby="about-contact-title">
         <div>
           <span class="eyebrow">GET IN TOUCH</span>
           <h2 id="about-contact-title">保持联系。</h2>
           <p>想聊技术问题、交流项目，或者只是打个招呼，都可以通过下面的方式联系我。</p>
         </div>
         <div class="about-contact-links">
-          <a href="mailto:shane00413@gmail.com"><span>EMAIL</span><strong>shane00413@gmail.com</strong><b>↗</b></a>
-          <a href="https://t.me/shane_0413" target="_blank" rel="noopener noreferrer"><span>TELEGRAM</span><strong>@shane_0413</strong><b>↗</b></a>
-          <a href="https://github.com/shane0413" target="_blank" rel="noopener noreferrer"><span>GITHUB</span><strong>@shane0413</strong><b>↗</b></a>
+          <a href="mailto:shane00413@gmail.com">
+            <span><FaEnvelope aria-hidden="true" /> EMAIL</span><strong>shane00413@gmail.com</strong><b>↗</b>
+          </a>
+          <a href="https://t.me/shane_0413" target="_blank" rel="noopener noreferrer">
+            <span><FaTelegram aria-hidden="true" /> TELEGRAM</span><strong>@shane_0413</strong><b>↗</b>
+          </a>
+          <a href="https://github.com/shane0413" target="_blank" rel="noopener noreferrer">
+            <span><FaGithub aria-hidden="true" /> GITHUB</span><strong>@shane0413</strong><b>↗</b>
+          </a>
+          <a href="mailto:shane00413@gmail.com">
+            <span><FaQq aria-hidden="true" /> QQ</span><strong>3514143296</strong><b>↗</b>
+          </a>
         </div>
       </section>
-      <div class="about-back"><a href={withBase('/')}>返回首页 <span>↗</span></a></div>
+
+      <div class="about-back"><a href={withBase('/')}>返回首页 ↗</a></div>
     </main>
     <Footer />
   </body>

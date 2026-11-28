@@ -5,12 +5,41 @@ import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { SITE_TITLE } from '../../consts';
+
 const posts = await getCollection('blog');
 const counts = new Map<string, number>();
-for (const post of posts) for (const tag of post.data.tags || []) counts.set(tag, (counts.get(tag) || 0) + 1);
-const tags = [...counts.entries()].sort((a,b) => b[1]-a[1]);
+for (const post of posts) {
+  for (const tag of post.data.tags || []) {
+    counts.set(tag, (counts.get(tag) || 0) + 1);
+  }
+}
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const max = Math.max(1, ...tags.map(([, count]) => count));
 ---
-<!doctype html><html lang="zh-CN"><head><BaseHead title={`文章标签 · ${SITE_TITLE}`} description="通过标签发现相关内容。" /></head>
-<body><Header /><main class="content-main"><header class="page-heading"><span class="eyebrow">CONTENT / TAGS</span><h1>文章标签</h1><p>用关键词连接不同文章。</p></header>
-<div class="taxonomy-cloud">{tags.map(([tag,count]) => <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}># {tag} <span>({count})</span></a>)}</div>
-</main><Footer /></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title={`文章标签 · ${SITE_TITLE}`} description="通过标签发现相关内容。" />
+  </head>
+  <body>
+    <Header />
+    <main class="content-main" id="main">
+      <header class="page-heading">
+        <span class="eyebrow">CONTENT / TAGS · {tags.length}</span>
+        <h1>文章标签</h1>
+        <p>用关键词连接不同文章。字号越大，说明这个标签下的内容越多。</p>
+      </header>
+      <div class="taxonomy-cloud" data-reveal>
+        {tags.map(([tag, count]) => {
+          const size = max > 1 && count === max ? 'tag-size-3' : count > 1 ? 'tag-size-2' : 'tag-size-1';
+          return (
+            <a class={size} href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>
+              # {tag} <span>({count})</span>
+            </a>
+          );
+        })}
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>
