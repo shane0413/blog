@@ -67,7 +67,7 @@ const tagCount = new Set(posts.flatMap((post) => post.data.tags || [])).size;
         </ol>
 
         <aside class="year-aside" aria-label="年度概览">
-          <div class="aside-panel" data-reveal>
+          <div class="aside-panel">
             <h2 class="aside-title">YEAR STATS</h2>
             <div class="year-stats">
               <div><span>POSTS</span><strong>{posts.length}</strong></div>
@@ -75,7 +75,7 @@ const tagCount = new Set(posts.flatMap((post) => post.data.tags || [])).size;
               <div><span>TAGS</span><strong>{tagCount}</strong></div>
             </div>
           </div>
-          <div class="aside-panel" data-reveal>
+          <div class="aside-panel">
             <h2 class="aside-title">CATEGORIES</h2>
             <div class="category-list">
               {categories.map((category) => (

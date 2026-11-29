@@ -29,7 +29,7 @@ const max = Math.max(1, ...tags.map(([, count]) => count));
         <h1>文章标签</h1>
         <p>用关键词连接不同文章。字号越大，说明这个标签下的内容越多。</p>
       </header>
-      <div class="taxonomy-cloud" data-reveal>
+      <div class="taxonomy-cloud">
         {tags.map(([tag, count]) => {
           const size = max > 1 && count === max ? 'tag-size-3' : count > 1 ? 'tag-size-2' : 'tag-size-1';
           return (

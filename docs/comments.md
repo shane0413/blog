@@ -899,6 +899,24 @@ GitHub / Google 里的 callback 和 Worker 实际地址不完全一致。注意�
 - 不能多 `/`
 - 路径必须是 `/auth/github/callback` 或 `/auth/google/callback`
 
+### `The client_id and/or client_secret passed are incorrect`
+
+这条错误来自 GitHub 的 token 交换接口（`https://github.com/login/oauth/access_token`），说明 Worker 上的 `GITHUB_CLIENT_SECRET` 和 OAuth App 的 Client Secret 不匹配。
+
+看起来像「没有跳转到 GitHub 登录页」，通常是因为浏览器已经登录 GitHub 并授权过这个 App，GitHub 直接回调 `/auth/github/callback`，然后在换 token 时失败，Worker 再带着 `auth_error` 跳回文章页显示这条错误。
+
+排查和修复：
+
+- 确认 Cloudflare Worker 的 `GITHUB_CLIENT_ID` 与 GitHub OAuth App 页面上的 Client ID 完全一致
+- 在 GitHub OAuth App 页面复制现有 Client Secret，或点 **Generate a new client secret** 生成新值
+- 更新线上 Secret：
+  ```bash
+  cd worker
+  npx wrangler secret put GITHUB_CLIENT_SECRET
+  ```
+- 粘贴时不要带前后空格或换行；保存后立即生效，不需要重新 deploy
+- 可以开 `npx wrangler tail` 后点一次登录验证：回调返回 `302`、日志里没有 `OAuth callback failed`，并且随后 `/me` 返回已登录用户，就说明修复成功
+
 ### `Worker 还没有配置 SESSION_SECRET`
 
 `SESSION_SECRET` 没填，或者填在了错误的环境（本地填 `.dev.vars`，线上填 Cloudflare Secret）。

@@ -90,7 +90,7 @@ const archives = posts.reduce<Record<string, number>>((result, post) => {
         </div>
 
         <aside class="archive-sidebar">
-          <div class="sidebar-card" data-reveal>
+          <div class="sidebar-card">
             <h2>文章分类</h2>
             <div class="category-list">
               {categories.map((category) => (
@@ -98,13 +98,13 @@ const archives = posts.reduce<Record<string, number>>((result, post) => {
               ))}
             </div>
           </div>
-          <div class="sidebar-card" data-reveal>
+          <div class="sidebar-card">
             <h2>文章标签</h2>
             <div class="tag-list">
               {tags.map((tag) => <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}># {tag}</a>)}
             </div>
           </div>
-          <div class="sidebar-card" data-reveal>
+          <div class="sidebar-card">
             <h2>存档</h2>
             <div class="archive-list">
               {Object.entries(archives)

@@ -42,7 +42,7 @@ const friends: Friend[] = [
         {friends.map((friend) => {
           const Icon = 'icon' in friend ? friend.icon : null;
           return (
-            <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer" data-reveal>
+            <a class="friend-card" href={friend.url} target="_blank" rel="noopener noreferrer" data-reveal="pop">
               <span class:list={['friend-avatar', { 'is-image': 'image' in friend }]}>
                 {'image' in friend ? (
                   <img src={friend.image} alt="" width="48" height="48" loading="lazy" />
@@ -61,7 +61,7 @@ const friends: Friend[] = [
         })}
       </div>
 
-      <section class="friend-apply" data-reveal>
+      <section class="friend-apply">
         <h2>想交换链接？</h2>
         <p>请通过 Telegram 或邮件联系我，附上站点名称、网址和一句简介。长期维护的站点都欢迎。</p>
         <div class="friend-apply-actions">

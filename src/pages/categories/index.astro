@@ -29,7 +29,7 @@ const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]);
       </header>
       <div class="taxonomy-grid">
         {categories.map(([category, count]) => (
-          <a class="taxonomy-card" data-reveal href={withBase(`/categories/${encodeURIComponent(category)}/`)}>
+          <a class="taxonomy-card" data-reveal="pop" href={withBase(`/categories/${encodeURIComponent(category)}/`)}>
             <strong>{category}</strong>
             <span>{count} 篇文章　→</span>
           </a>

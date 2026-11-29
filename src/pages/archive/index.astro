@@ -28,7 +28,7 @@ const years = [...new Set(posts.map((post) => post.data.pubDate.getUTCFullYear()
         {years.map((year) => {
           const yearPosts = posts.filter((post) => post.data.pubDate.getUTCFullYear() === year);
           return (
-            <a class="taxonomy-card" data-reveal href={withBase(`/blog/archive/${year}/`)}>
+            <a class="taxonomy-card" data-reveal="pop" href={withBase(`/blog/archive/${year}/`)}>
               <strong>{year}</strong>
               <span>{yearPosts.length} 篇文章 · {yearPosts[0]?.data.category || '随笔'}　→</span>
             </a>
