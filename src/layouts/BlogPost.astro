@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
+import CommentSection from '../components/CommentSection.tsx';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
@@ -10,11 +11,12 @@ import PostImage from '../components/PostImage.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import { isPlaceholderImage } from '../utils/images';
 import { withBase } from '../utils/paths';
-import { FaClock, FaLayerGroup } from 'react-icons/fa';
+import { FaClock, FaCommentDots, FaLayerGroup } from 'react-icons/fa';
 
 type PostLink = { id: string; title: string; category?: string };
 
 type Props = CollectionEntry<'blog'>['data'] & {
+  postId: string;
   headings?: MarkdownHeading[];
   older?: PostLink | null;
   newer?: PostLink | null;
@@ -23,6 +25,7 @@ type Props = CollectionEntry<'blog'>['data'] & {
 };
 
 const {
+  postId,
   title,
   description,
   pubDate,
@@ -61,6 +64,9 @@ const {
                 <span><FaClock aria-hidden="true" />{minutes} 分钟阅读</span>
                 <span><FormattedDate date={pubDate} /></span>
                 {updatedDate && <span>更新于 <FormattedDate date={updatedDate} /></span>}
+                <a class="post-comments-link" href="#comments">
+                  <FaCommentDots aria-hidden="true" /> 评论
+                </a>
               </div>
               {tags.length > 0 && (
                 <div class="post-tags">
@@ -104,6 +110,8 @@ const {
                 </div>
               </section>
             )}
+
+            <CommentSection postId={postId} postTitle={title} client:load />
 
             <div class="about-back"><a href={withBase('/blog/')}>← 返回文章列表</a></div>
           </div>

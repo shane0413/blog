@@ -51,6 +51,7 @@ const { Content, headings } = await render(post);
 
 <BlogPost
   {...post.data}
+  postId={post.id}
   headings={headings}
   older={older}
   newer={newer}
