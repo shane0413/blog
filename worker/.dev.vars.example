@@ -1,0 +1,20 @@
+# Copy this file to worker/.dev.vars for local development.
+#
+# Cloudflare Dashboard → Workers & Pages → blog-comments → Settings →
+# Variables and Secrets:
+#
+#   GITHUB_CLIENT_ID      → plain Variable       (no encryption)
+#   GITHUB_CLIENT_SECRET  → Secret              (ENCRYPT)
+#   GOOGLE_CLIENT_ID      → plain Variable       (no encryption)
+#   GOOGLE_CLIENT_SECRET  → Secret              (ENCRYPT)
+#   SESSION_SECRET        → Secret              (ENCRYPT)
+#
+# SITE_URL is already set in wrangler.toml as a plain variable:
+#   SITE_URL = "https://shaneblog.pages.dev"
+# Change it there if you use a custom domain.
+
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+SESSION_SECRET=

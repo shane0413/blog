@@ -1,0 +1,17 @@
+name = "blog-comments"
+main = "src/index.ts"
+compatibility_date = "2026-11-29"
+
+# Plain, non-secret variable. Change this if your blog uses a custom domain.
+[vars]
+SITE_URL = "https://shaneblog.pages.dev"
+
+[observability]
+enabled = true
+
+# After running `npx wrangler d1 create blog-comments`,
+# paste the returned database_id here.
+[[d1_databases]]
+binding = "DB"
+database_name = "blog-comments"
+database_id = "820955c7-249b-46f4-b5e4-67c64b516731"
