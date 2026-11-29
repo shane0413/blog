@@ -3,7 +3,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { FiExternalLink } from 'react-icons/fi';
-import { FaApple, FaEnvelope, FaGithub, FaGlobe, FaTelegram } from 'react-icons/fa';
+import { FaApple, FaEnvelope, FaGithub, FaTelegram } from 'react-icons/fa';
 import { SiAstro } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { SITE_TITLE } from '../consts';
@@ -19,7 +19,8 @@ const friends: Friend[] = [
   { name: 'Astro', url: 'https://astro.build/', desc: '内容驱动的现代 Web 框架', icon: SiAstro },
   { name: 'Telegram', url: 'https://telegram.org/', desc: '快速、简洁、开放的即时通讯', icon: FaTelegram },
   { name: 'Apple', url: 'https://www.apple.com/', desc: '科技与设计的灵感来源', icon: FaApple },
-  { name: 'Suloulong blog', url: 'https://blog.suloulong.ccwu.cc', desc: '站长一个好朋友的博客', icon: FaGlobe },
+  { name: 'Suloulong blog', url: 'https://blog.suloulong.kdns.fr', desc: '站长一个好朋友的博客', image: withBase('/imgs/suloulong.jpg') },
+  { name: 'Ruiw Blog', url: 'https://ruiw-blog.pages.dev', desc: '紫蓝色数字角落，记录想法与项目', image: withBase('/imgs/ruiw.jpg') },
   { name: 'COCODUCK', url: 'https://cocoduck.cc/', desc: '站长使用的 VPN 机场', image: withBase('/imgs/cocoduck.png') },
   { name: 'didipifa', url: 'https://didipifa.com/', desc: '站长推荐的 Telegram 接码平台', image: withBase('/imgs/didipifa.png') },
 ];
