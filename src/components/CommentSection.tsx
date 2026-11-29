@@ -3,12 +3,12 @@ import {
   FaCommentDots,
   FaExclamationCircle,
   FaGithub,
-  FaGoogle,
   FaPaperPlane,
   FaSignOutAlt,
   FaSpinner,
   FaTrashAlt,
 } from 'react-icons/fa';
+import GoogleIcon from './GoogleIcon';
 import { COMMENT_MAX_LENGTH, COMMENTS_API, COMMENTS_DEMO } from '../config/comments';
 
 type Provider = 'github' | 'google';
@@ -111,10 +111,9 @@ function relativeTime(value: string): string {
 
 function ProviderBadge({ provider }: { provider: Provider }) {
   const isGithub = provider === 'github';
-  const Icon = isGithub ? FaGithub : FaGoogle;
   return (
     <span className={`provider-badge ${isGithub ? 'github' : 'google'}`}>
-      <Icon aria-hidden="true" />
+      {isGithub ? <FaGithub aria-hidden="true" /> : <GoogleIcon />}
       {isGithub ? 'GitHub' : 'Google'}
     </span>
   );
@@ -368,7 +367,7 @@ export default function CommentSection({ postId, postTitle }: CommentSectionProp
                   <FaGithub aria-hidden="true" /> GitHub 登录
                 </button>
                 <button className="login-button google" type="button" onClick={() => login('google')}>
-                  <FaGoogle aria-hidden="true" /> Google 登录
+                  <GoogleIcon /> Google 登录
                 </button>
               </div>
               {authError && <p className="comment-error">{authError}</p>}

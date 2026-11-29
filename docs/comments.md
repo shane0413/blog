@@ -37,15 +37,23 @@
 - **GitHub / Google 的 Client ID 和 Client Secret 不填在根目录 `.env`。**
   它们是 Worker 后端的变量：本地填 `worker/.dev.vars`，线上填 Cloudflare Worker 的 Variables and Secrets。
 - **根目录 `.env` 只放一个东西：`PUBLIC_COMMENTS_API`**，也就是 Worker 的 URL。
-- **本地也要填**：
-  - 根目录 `.env`：
+- **本地开发有两种方式**：
+  - **直接用线上 Worker（推荐，免启动本地 Worker）**：
+    ```env
+    PUBLIC_COMMENTS_API=https://blog-comments.shane0413.workers.dev
+    ```
+    根目录 `.env` 现在默认就是这个地址；本地 `npm run dev` 也能直接连线上评论。
+  - **连本地 Worker**：
     ```env
     PUBLIC_COMMENTS_API=http://localhost:8787
     ```
-    这个文件已经帮你填好了本地地址。
-  - `worker/.dev.vars`：填 GitHub / Google 的 Client ID、Client Secret 和 `SESSION_SECRET`。
-  - 这样本地前端 `localhost:4321` 才能连上本地 Worker `localhost:8787`。
-- 如果只是预览评论 UI、不启动 Worker，根目录 `.env` 可以留空，前端会显示演示数据；但要做真实本地评论，两个文件都要填。
+    然后必须在另一个终端运行 `cd worker && npm run dev`，否则前端会报连接错误。
+  - 无论哪种方式，`worker/.dev.vars` 用于本地 Worker 自己读取 OAuth 配置；不用本地 Worker 时可以先不填。
+- 如果想只看演示数据：
+  ```env
+  PUBLIC_COMMENTS_API=demo
+  ```
+  代码里没配置时也会默认使用线上 Worker，不再默认进入演示模式。
 
 ### 本地 `.dev.vars` 完整示例
 
@@ -647,22 +655,30 @@ curl -s -o /dev/null -D - "https://blog-comments.shane0413.workers.dev/auth/goog
 
 ### 7.1 根目录 `.env`
 
-根目录 `.env` 已经生成。**本地开发**用它连本地 Worker：
-
-```env
-PUBLIC_COMMENTS_API=http://localhost:8787
-```
-
-**线上**需要 Worker 的公网地址：
+根目录 `.env` 已经生成，默认指向线上 Worker：
 
 ```env
 PUBLIC_COMMENTS_API=https://blog-comments.shane0413.workers.dev
 ```
 
+本地开发想连本地 Worker 时改成：
+
+```env
+PUBLIC_COMMENTS_API=http://localhost:8787
+```
+
+并确保本地 Worker 已启动：
+
+```bash
+cd worker
+npm run dev
+```
+
 - 不要带结尾 `/`
 - 这是前端唯一需要的评论变量
 - 不需要加密
-- 本地调试期间保持 `http://localhost:8787`；部署到 Pages 时，在 Pages 环境变量里写线上地址，不要依赖本地 `.env`
+- 想只看演示数据时填 `demo`
+- 代码里没有配置 `PUBLIC_COMMENTS_API` 时也会默认使用线上 Worker
 
 ### 7.2 Cloudflare Pages
 
@@ -832,8 +848,22 @@ Worker：https://comments.blog.example.com
 
 ### 页面一直显示演示数据
 
-- 根目录 `.env` 没填 `PUBLIC_COMMENTS_API`
+- 根目录 `.env` 被显式写成了 `PUBLIC_COMMENTS_API=demo`
 - 改了 `.env` 但没重启 dev server / 没重新构建 Pages
+- 线上 Pages 还在用旧构建，重新部署一次
+
+### 本地 dev 报连接错误
+
+- `.env` 写的是 `http://localhost:8787`，但本地 Worker 没启动
+- 要么启动：
+  ```bash
+  cd worker
+  npm run dev
+  ```
+- 要么把根目录 `.env` 直接改成线上 Worker：
+  ```env
+  PUBLIC_COMMENTS_API=https://blog-comments.shane0413.workers.dev
+  ```
 
 ### 浏览器控制台 CORS 报错
 
