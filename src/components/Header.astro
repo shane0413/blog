@@ -68,20 +68,46 @@ import { FaMoon, FaRss, FaSun } from 'react-icons/fa';
   const root = document.documentElement;
   const themeToggles = document.querySelectorAll<HTMLButtonElement>('.theme-toggle, [data-mobile-theme]');
 
+  type ViewTransitionLike = { finished: Promise<void> };
+  type ViewTransitionDocument = Document & {
+    startViewTransition?: (update: () => void) => ViewTransitionLike;
+  };
+
+  const applyTheme = (nextTheme: string) => {
+    root.dataset.theme = nextTheme;
+    root.style.colorScheme = nextTheme;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = nextTheme === 'dark' ? '#121110' : '#f3efe6';
+    for (const label of document.querySelectorAll<HTMLElement>('.mobile-theme-label')) {
+      label.textContent = nextTheme === 'dark' ? '切换浅色模式' : '切换深色模式';
+    }
+    try {
+      localStorage.setItem('theme', nextTheme);
+    } catch {
+      // Theme switching still works when storage is unavailable.
+    }
+  };
+
   for (const toggle of themeToggles) {
     toggle.addEventListener('click', () => {
       const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = nextTheme;
-      root.style.colorScheme = nextTheme;
-      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-      if (meta) meta.content = nextTheme === 'dark' ? '#121110' : '#f3efe6';
-      for (const label of document.querySelectorAll<HTMLElement>('.mobile-theme-label')) {
-        label.textContent = nextTheme === 'dark' ? '切换浅色模式' : '切换深色模式';
-      }
-      try {
-        localStorage.setItem('theme', nextTheme);
-      } catch {
-        // Theme switching still works when storage is unavailable.
+      const rect = toggle.getBoundingClientRect();
+      root.style.setProperty('--theme-x', `${rect.left + rect.width / 2}px`);
+      root.style.setProperty('--theme-y', `${rect.top + rect.height / 2}px`);
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const doc = document as ViewTransitionDocument;
+
+      if (!reduceMotion && doc.startViewTransition) {
+        const transition = doc.startViewTransition(() => applyTheme(nextTheme));
+        transition.finished.finally(() => {
+          root.style.removeProperty('--theme-x');
+          root.style.removeProperty('--theme-y');
+        });
+      } else {
+        root.classList.add('theme-switching');
+        applyTheme(nextTheme);
+        window.setTimeout(() => root.classList.remove('theme-switching'), 500);
       }
     });
   }

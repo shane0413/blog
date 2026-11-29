@@ -288,6 +288,11 @@ kbd {
 .theme-icon-sun { display: none; }
 :root[data-theme="dark"] .theme-icon-sun { display: block; }
 :root[data-theme="dark"] .theme-icon-moon { display: none; }
+.theme-icon { animation: theme-icon-in 0.38s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes theme-icon-in {
+  from { opacity: 0; transform: rotate(-28deg) scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
 
 .search-trigger {
   display: inline-flex;
@@ -2273,15 +2278,75 @@ kbd {
 .quote-section { animation-delay: 0.14s; }
 .latest-section { animation-delay: 0.18s; }
 
+/* Editorial details: ink-in headline + drawn eyebrow rule */
+@keyframes ink-in {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.35; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.hero-copy h1 { animation: ink-in 0.78s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes line-in {
+  from { width: 0; opacity: 0; }
+  to { width: 20px; opacity: 1; }
+}
+.eyebrow::before { animation: line-in 0.65s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+/* Theme switch: circular wash from the toggle */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal 0.58s cubic-bezier(0.22, 0.61, 0.36, 1); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0% at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  to { clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 50%)); }
+}
+html.theme-switching body,
+html.theme-switching .site-header,
+html.theme-switching .site-footer,
+html.theme-switching .quote-section,
+html.theme-switching .sidebar-card,
+html.theme-switching .aside-panel,
+html.theme-switching .post-row,
+html.theme-switching .comment-form,
+html.theme-switching .comments-login {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease;
+}
+
+/* Small hand-made interactions */
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.hero-side { transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.hero-side:hover { transform: rotate(-1deg) translateY(-4px); }
+.item-arrow { transition: transform 0.22s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
+.latest-item:hover .item-arrow { transform: translate(2px, -2px); }
+.post-image,
+.post-row > a > .post-cover,
+.latest-thumb-image,
+.latest-thumb .latest-cover { transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.post-row:hover .post-image,
+.post-row:hover > a > .post-cover,
+.latest-item:hover .latest-thumb-image,
+.latest-item:hover .latest-thumb .latest-cover { transform: scale(1.035); }
+.friend-avatar { transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.friend-card:hover .friend-avatar { transform: rotate(-5deg) scale(1.06); }
+.taxonomy-card::after { transition: transform 0.35s ease, opacity 0.35s ease; }
+.taxonomy-card:hover::after { transform: rotate(25deg) scale(1.18); opacity: 0.5; }
+.back-to-top svg { transition: transform 0.22s ease; }
+.back-to-top:hover svg { transform: translateY(-2px); }
+.search-dialog[open] { animation: dialog-pop 0.24s cubic-bezier(0.22, 0.61, 0.36, 1); }
+@keyframes dialog-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
 /* Scroll reveal (only when JS is available, so content never hides by accident) */
 .js [data-reveal] {
   opacity: 0;
   transform: translateY(16px);
+  filter: blur(5px);
   transition:
     opacity 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0s),
-    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0s);
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0s),
+    filter 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) var(--reveal-delay, 0s);
 }
-.js [data-reveal].is-visible { opacity: 1; transform: none; }
+.js [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -2291,7 +2356,7 @@ kbd {
     transition-duration: 0.01ms !important;
   }
   .ticker-track { animation: none; }
-  .js [data-reveal] { opacity: 1; transform: none; }
+  .js [data-reveal] { opacity: 1; transform: none; filter: none; }
 }
 
 /* -------------------------------------------------------------------------- */
