@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS comments (
   user_id TEXT NOT NULL,
   content TEXT NOT NULL,
   created_at TEXT NOT NULL,
+  reply_to TEXT,
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 

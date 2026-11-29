@@ -12,6 +12,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# internal docs (kept local, not committed)
+docs/
+
 
 # environment variables and local secrets
 .env

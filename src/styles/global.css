@@ -1942,6 +1942,30 @@ kbd {
 .comments-login h3 svg { width: 17px; height: 17px; color: var(--accent); }
 .comments-login p { max-width: 460px; margin: 7px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.75; }
 .comments-login-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.turnstile-field {
+  display: flex;
+  width: min(300px, 100%);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.turnstile-label {
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+.turnstile-widget { width: 100%; min-height: 65px; }
+.turnstile-hint {
+  margin: 0;
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: right;
+}
+.turnstile-hint.is-ok { color: var(--teal); }
+.turnstile-hint.is-error { color: var(--accent-strong); }
 .login-button {
   display: inline-flex;
   min-height: 42px;
@@ -1960,20 +1984,106 @@ kbd {
 .login-button svg { width: 16px; height: 16px; }
 .login-button.github { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .login-button:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); }
-.comments-login .comment-error,
-.comments-login .demo-login { grid-column: 1 / -1; }
-.demo-login {
-  justify-self: start;
+.login-button:disabled,
+.login-button:disabled:hover {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.auth-dialog {
+  width: min(460px, calc(100% - 28px));
+  max-height: min(90vh, 680px);
+  margin: auto;
   padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent-strong);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-hard);
+}
+.auth-dialog[open] { animation: auth-in 0.28s var(--ease-soft); }
+.auth-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: backdrop-in 0.28s var(--ease-out) both;
+}
+@keyframes auth-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.auth-panel {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  max-height: min(90vh, 680px);
+  padding: 26px;
+  overflow-y: auto;
+}
+.auth-panel .eyebrow { margin-bottom: 0; }
+.auth-panel h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.auth-panel > p:not(.comment-error) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+.auth-panel .comment-error { margin: 0; color: var(--accent-strong); }
+.auth-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
   cursor: pointer;
 }
+.auth-close:hover { border-color: var(--ink); color: var(--ink); }
+.auth-turnstile { width: 100%; align-items: flex-start; }
+.auth-turnstile .turnstile-hint { text-align: left; }
+.auth-actions { margin-top: 4px; }
+.auth-actions .login-button { flex: 1; justify-content: center; }
+.comments-login .comment-error { grid-column: 1 / -1; }
+
+.comment-reply-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.comment-reply-banner strong { color: var(--accent-strong); font-weight: 600; }
+.comment-reply-banner button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  cursor: pointer;
+}
+.comment-reply-banner button:hover { color: var(--accent-strong); }
 
 .comment-form {
   margin-bottom: 22px;
@@ -2036,11 +2146,13 @@ kbd {
 .comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 5px; }
 .comment-meta strong { font-size: 13px; }
 .comment-meta time { color: var(--soft); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; }
+.comment-actions { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.comment-reply,
 .comment-delete {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
+  margin-left: 0;
   padding: 2px 6px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -2049,9 +2161,19 @@ kbd {
   font-family: var(--font-mono);
   font-size: 8.5px;
   cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
 }
+.comment-reply svg,
 .comment-delete svg { width: 9px; height: 9px; }
+.comment-reply:hover,
 .comment-delete:hover { background: var(--accent-soft); color: var(--accent-strong); }
+.comment-reply-label {
+  margin: 0 0 5px;
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
 .provider-badge {
   display: inline-flex;
   align-items: center;
@@ -2076,7 +2198,13 @@ kbd {
   .comments-head { align-items: flex-start; }
   .comments-head h2 { font-size: 28px; }
   .comments-login { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
+  .turnstile-field { width: 100%; align-items: flex-start; }
+  .turnstile-hint { text-align: left; }
   .comments-login-actions { width: 100%; }
+  .comments-login-actions .primary-button { flex: 1; justify-content: center; }
+  .auth-panel { padding: 20px; }
+  .auth-actions { flex-direction: column; }
+  .auth-actions .login-button { width: 100%; }
   .login-button { flex: 1; justify-content: center; }
   .comment-form { padding: 14px; }
   .comment-card { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 15px 2px; }

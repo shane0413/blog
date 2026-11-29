@@ -6,6 +6,7 @@ interface Env {
   GOOGLE_CLIENT_SECRET: string;
   SESSION_SECRET: string;
   SITE_URL: string;
+  TURNSTILE_SECRET_KEY: string;
 }
 
 type Provider = 'github' | 'google';
@@ -24,6 +25,7 @@ interface CommentRow {
   content: string;
   created_at: string;
   user_id: string;
+  reply_to: string | null;
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
@@ -64,6 +66,7 @@ const STATE_TTL = 60 * 10;
 const MAX_CONTENT_LENGTH = 1000;
 const MAX_POST_SLUG_LENGTH = 200;
 const MAX_COMMENTS = 200;
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -289,6 +292,7 @@ function callbackUrl(request: Request, provider: Provider): string {
 
 function authConfigError(env: Env, provider: Provider): string | null {
   if (!env.SESSION_SECRET) return 'Worker 还没有配置 SESSION_SECRET。';
+  if (!env.TURNSTILE_SECRET_KEY) return 'Worker 还没有配置 TURNSTILE_SECRET_KEY。';
   if (provider === 'github' && (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET)) {
     return 'Worker 还没有配置 GitHub OAuth 变量。';
   }
@@ -449,12 +453,46 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
   return jsonResponse(request, env, { user });
 }
 
+/**
+ * Verify a Turnstile token once, right before an OAuth login starts.
+ * The token is single-use and expires after a few minutes, so it is not
+ * stored anywhere; comment requests still rely on the signed session.
+ */
+async function verifyTurnstile(request: Request, env: Env, token: string): Promise<boolean> {
+  if (!env.TURNSTILE_SECRET_KEY || !token || token.length > 2048) return false;
+
+  const body = new URLSearchParams();
+  body.set('secret', env.TURNSTILE_SECRET_KEY);
+  body.set('response', token);
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (ip) body.set('remoteip', ip);
+
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    if (!response.ok) return false;
+    const data = (await response.json()) as { success?: boolean };
+    return data.success === true;
+  } catch {
+    return false;
+  }
+}
+
 async function startAuth(request: Request, env: Env, provider: Provider): Promise<Response> {
   const configError = authConfigError(env, provider);
   if (configError) return errorResponse(request, env, configError, 500);
 
   const url = new URL(request.url);
   const redirect = safeRedirect(url.searchParams.get('redirect'), env);
+
+  const turnstileToken = url.searchParams.get('turnstile') ?? '';
+  if (!(await verifyTurnstile(request, env, turnstileToken))) {
+    return oauthError(request, env, redirect, '人机验证失败，请重新验证后再登录。');
+  }
+
   const state = await signToken(
     { provider, redirect, nonce: crypto.randomUUID() },
     env.SESSION_SECRET,
@@ -550,7 +588,7 @@ async function listComments(request: Request, env: Env): Promise<Response> {
 
   const session = await getSessionUser(request, env);
   const result = await env.DB.prepare(
-    `SELECT c.id, c.content, c.created_at, c.user_id,
+    `SELECT c.id, c.content, c.created_at, c.user_id, c.reply_to,
             u.username, u.display_name, u.avatar_url, u.provider
      FROM comments c
      JOIN users u ON u.id = c.user_id
@@ -566,6 +604,7 @@ async function listComments(request: Request, env: Env): Promise<Response> {
     content: row.content,
     createdAt: row.created_at,
     isOwner: session?.id === row.user_id,
+    replyTo: row.reply_to || undefined,
     author: {
       name: row.display_name || row.username || '匿名用户',
       username: row.username || undefined,
@@ -581,9 +620,13 @@ async function createComment(request: Request, env: Env): Promise<Response> {
   const session = await getSessionUser(request, env);
   if (!session) return errorResponse(request, env, '请先登录后再评论。', 401);
 
-  let body: { postSlug?: unknown; content?: unknown };
+  let body: { postSlug?: unknown; content?: unknown; replyTo?: unknown };
   try {
-    body = (await request.json()) as { postSlug?: unknown; content?: unknown };
+    body = (await request.json()) as {
+      postSlug?: unknown;
+      content?: unknown;
+      replyTo?: unknown;
+    };
   } catch {
     return errorResponse(request, env, '请求格式不正确。', 400);
   }
@@ -604,12 +647,33 @@ async function createComment(request: Request, env: Env): Promise<Response> {
     return errorResponse(request, env, `评论长度需要在 1–${MAX_CONTENT_LENGTH} 字之间。`, 400);
   }
 
+  let replyTo: string | null = null;
+  if (body.replyTo !== undefined && body.replyTo !== null && body.replyTo !== '') {
+    if (typeof body.replyTo !== 'string') {
+      return errorResponse(request, env, '回复目标无效。', 400);
+    }
+    const candidate = body.replyTo.trim();
+    if (!candidate || candidate.length > 200) {
+      return errorResponse(request, env, '回复目标无效。', 400);
+    }
+    const parent = await env.DB.prepare(
+      'SELECT id FROM comments WHERE id = ? AND post_slug = ?',
+    )
+      .bind(candidate, postSlug)
+      .first<{ id: string }>();
+    if (!parent) {
+      return errorResponse(request, env, '回复的评论不存在，或不属于这篇文章。', 400);
+    }
+    replyTo = candidate;
+  }
+
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
   await env.DB.prepare(
-    'INSERT INTO comments (id, post_slug, user_id, content, created_at) VALUES (?, ?, ?, ?, ?)',
+    `INSERT INTO comments (id, post_slug, user_id, content, created_at, reply_to)
+     VALUES (?, ?, ?, ?, ?, ?)`,
   )
-    .bind(id, postSlug, session.id, content, createdAt)
+    .bind(id, postSlug, session.id, content, createdAt, replyTo)
     .run();
 
   return jsonResponse(
@@ -621,6 +685,7 @@ async function createComment(request: Request, env: Env): Promise<Response> {
         content,
         createdAt,
         isOwner: true,
+        replyTo: replyTo ?? undefined,
         author: {
           name: session.name,
           username: session.username,

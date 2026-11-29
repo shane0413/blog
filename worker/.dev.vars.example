@@ -8,6 +8,7 @@
 #   GOOGLE_CLIENT_ID      → plain Variable       (no encryption)
 #   GOOGLE_CLIENT_SECRET  → Secret              (ENCRYPT)
 #   SESSION_SECRET        → Secret              (ENCRYPT)
+#   TURNSTILE_SECRET_KEY  → Secret              (ENCRYPT, required for login)
 #
 # SITE_URL is already set in wrangler.toml as a plain variable:
 #   SITE_URL = "https://shaneblog.pages.dev"
@@ -18,3 +19,6 @@ GITHUB_CLIENT_SECRET=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 SESSION_SECRET=
+TURNSTILE_SECRET_KEY=
+# Local test secret (always passes, only works with the matching test site key):
+#   1x0000000000000000000000000000000AA
