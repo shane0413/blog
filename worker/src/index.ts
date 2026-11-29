@@ -95,7 +95,7 @@ function corsHeaders(request: Request, env: Env): Headers {
     headers.set('Access-Control-Allow-Origin', origin);
     headers.set('Access-Control-Allow-Credentials', 'true');
     headers.set('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-    headers.set('Access-Control-Allow-Headers', 'Content-Type');
+    headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     headers.set('Access-Control-Max-Age', '86400');
     headers.set('Vary', 'Origin');
   }
@@ -133,6 +133,13 @@ function redirectResponse(
 
 function isHttps(request: Request): boolean {
   return new URL(request.url).protocol === 'https:';
+}
+
+function bearerToken(request: Request): string | null {
+  const header = request.headers.get('Authorization');
+  if (!header) return null;
+  const match = /^Bearer\s+(\S+)$/i.exec(header.trim());
+  return match ? match[1] : null;
 }
 
 function parseCookies(request: Request): Record<string, string> {
@@ -265,6 +272,17 @@ function safeRedirect(raw: string | null, env: Env): string {
   return fallback;
 }
 
+/**
+ * Hand the session token to the frontend through the URL fragment.
+ * Fragments are never sent to any server and the frontend removes it from the
+ * URL immediately, but unlike a cookie it survives cross-origin restrictions.
+ */
+function withSessionFragment(target: string, token: string): string {
+  const url = new URL(target);
+  url.hash = `${url.hash};session=${token}`;
+  return url.toString();
+}
+
 function callbackUrl(request: Request, provider: Provider): string {
   return `${new URL(request.url).origin}/auth/${provider}/callback`;
 }
@@ -292,7 +310,12 @@ function rowToUser(row: UserRow): SessionUser {
 
 async function getSessionUser(request: Request, env: Env): Promise<SessionUser | null> {
   if (!env.SESSION_SECRET) return null;
-  const payload = await verifyToken<SessionPayload>(parseCookies(request)[SESSION_COOKIE], env.SESSION_SECRET);
+  // The blog and the Worker live on different origins (pages.dev vs workers.dev),
+  // so browsers with third-party cookie blocking never send the session cookie.
+  // The frontend therefore authenticates with a bearer token; the cookie is kept
+  // as a fallback for same-site deployments and direct API calls.
+  const token = bearerToken(request) ?? parseCookies(request)[SESSION_COOKIE];
+  const payload = await verifyToken<SessionPayload>(token, env.SESSION_SECRET);
   if (!payload) return null;
   const row = await env.DB.prepare(
     'SELECT id, provider, username, display_name, avatar_url FROM users WHERE id = ?',
@@ -498,7 +521,7 @@ async function handleCallback(
     const userId = await upsertUser(env, provider, profile);
     const session = await signToken({ userId }, env.SESSION_SECRET, SESSION_TTL);
 
-    return redirectResponse(request, env, redirect, [
+    return redirectResponse(request, env, withSessionFragment(redirect, session), [
       clearStateCookie(request),
       sessionCookie(request, session),
     ]);

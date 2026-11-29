@@ -712,6 +712,19 @@ https://shaneblog.pages.dev/blog/hello-world/
 2. 是否重启了 `npm run dev`
 3. Pages 是否重新构建
 
+### 7.4 登录状态是怎么保存的
+
+博客在 `shaneblog.pages.dev`，评论 API 在 `*.workers.dev`，两者属于不同的站点。Safari、Firefox 以及开启了隐私设置的 Chrome/Edge 都会把 Worker 的 Cookie 当作第三方 Cookie 拦截，导致「登录成功后评论区又变回未登录」。
+
+所以现在的流程不依赖第三方 Cookie：
+
+1. OAuth 回调成功后，Worker 在跳回文章页的 URL 片段里带上签名后的会话 token，例如 `#comments;session=...`。
+2. 前端加载后立刻读取这个 token，把它从地址栏移除（`history.replaceState`），保存到 `localStorage` 的 `blog-comments-session`。
+3. 之后所有 `/me`、`/comments` 请求都会带上 `Authorization: Bearer <token>`。
+4. Worker 同时仍然支持原来的 Cookie，方便同站部署和直接用 `curl` 调试。
+
+URL 片段不会发送给任何服务器；token 和原来的登录 Cookie 一样，有效期 30 天。
+
 ---
 
 ## 8. 端到端验证清单
@@ -840,7 +853,7 @@ Worker：https://comments.blog.example.com
    - `https://comments.blog.example.com/auth/google/callback`
 5. `worker/wrangler.toml` 的 `SITE_URL` 保持博客地址（`https://blog.example.com`），不要写成 Worker 地址。
 
-同站域名的好处是评论接口和博客属于同一个站点，session cookie 不会被浏览器的第三方 Cookie 策略拦截。
+同站域名的好处是评论接口和博客属于同一个站点，session cookie 不会被浏览器的第三方 Cookie 策略拦截。现在的登录流程已经改用 Bearer token，这一步不再是必须的，但配上同站域名会让调试和后续扩展更简单。
 
 ---
 
@@ -873,9 +886,10 @@ Worker：https://comments.blog.example.com
 
 ### 登录后马上回到未登录状态
 
-- 跨站 Cookie 被浏览器拦截
-- 检查 session cookie 是否为 `SameSite=None; Secure`
-- 最好给 Worker 配同站自定义域名
+- 旧版 Worker / 前端还在依赖跨站 Cookie：重新部署 Worker（`npx wrangler deploy`）并重新构建 Pages
+- 新版会通过 URL 片段把会话 token 交给前端并保存在 `localStorage`（键名 `blog-comments-session`），不再依赖第三方 Cookie
+- 打开浏览器控制台检查 `/me` 请求是否带有 `Authorization: Bearer ...`
+- 清除该站点的 `localStorage` 后重新登录
 
 ### `redirect_uri_mismatch`
 
@@ -938,6 +952,12 @@ POST   /auth/logout
 GET    /comments?post=<post-slug>
 POST   /comments
 DELETE /comments/:id
+```
+
+需要登录的接口既接受 `Cookie: blog_session=...`，也接受：
+
+```text
+Authorization: Bearer <session-token>
 ```
 
 D1 表结构：

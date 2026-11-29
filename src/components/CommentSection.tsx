@@ -66,9 +66,61 @@ const DEMO_COMMENTS: CommentItem[] = [
 const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : '网络请求失败，请稍后重试。';
 
+/**
+ * The blog runs on pages.dev while the API runs on workers.dev. Browsers with
+ * third-party cookie blocking (Safari, Firefox, Chrome/Edge privacy settings)
+ * drop the session cookie on those cross-site requests, so the Worker also
+ * hands the signed session token back in the URL fragment and we keep it here.
+ */
+const SESSION_STORAGE_KEY = 'blog-comments-session';
+
+function readStoredSession(): string | null {
+  try {
+    return window.localStorage.getItem(SESSION_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSession(token: string | null) {
+  try {
+    if (token) window.localStorage.setItem(SESSION_STORAGE_KEY, token);
+    else window.localStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // localStorage can be unavailable (private mode); ignore.
+  }
+}
+
+/** Read `#comments;session=<token>`, persist the token, and clean the URL. */
+function takeSessionFromUrl(): string | null {
+  const { hash } = window.location;
+  const marker = ';session=';
+  const index = hash.indexOf(marker);
+  if (index === -1) return null;
+
+  const token = hash.slice(index + marker.length);
+  const remaining = hash.slice(0, index);
+  const cleanHash = remaining === '#' ? '' : remaining;
+  window.history.replaceState(
+    {},
+    '',
+    `${window.location.pathname}${window.location.search}${cleanHash}`,
+  );
+
+  if (cleanHash) {
+    requestAnimationFrame(() => {
+      document.getElementById(cleanHash.replace(/^#/, ''))?.scrollIntoView();
+    });
+  }
+
+  return token || null;
+}
+
 async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set('Content-Type', 'application/json');
+  const session = readStoredSession();
+  if (session) headers.set('Authorization', `Bearer ${session}`);
 
   const response = await fetch(`${COMMENTS_API}${path}`, {
     ...init,
@@ -178,6 +230,11 @@ export default function CommentSection({ postId, postTitle }: CommentSectionProp
   }, []);
 
   useEffect(() => {
+    const token = takeSessionFromUrl();
+    if (token) writeStoredSession(token);
+  }, []);
+
+  useEffect(() => {
     if (COMMENTS_DEMO) return;
 
     let cancelled = false;
@@ -190,6 +247,9 @@ export default function CommentSection({ postId, postTitle }: CommentSectionProp
     ])
       .then(([meData, commentData]) => {
         if (cancelled) return;
+        // A stored token that the Worker no longer accepts (expired or signed
+        // with an old secret) should not linger.
+        if (!meData.user) writeStoredSession(null);
         setMe(meData.user);
         setComments(commentData.comments ?? []);
       })
@@ -230,6 +290,7 @@ export default function CommentSection({ postId, postTitle }: CommentSectionProp
         return;
       }
     }
+    writeStoredSession(null);
     setMe(null);
   };
 
