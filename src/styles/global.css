@@ -1529,9 +1529,9 @@ kbd {
 .post-layout .hero-image {
   margin: 0 0 clamp(28px, 4vw, 44px);
   overflow: hidden;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: var(--shadow-hard);
+  box-shadow: var(--shadow-soft);
 }
 .post-layout .hero-image img { width: 100%; max-height: 460px; object-fit: cover; }
 .post-layout .prose { width: 100%; max-width: var(--reading); margin-inline: auto; }
