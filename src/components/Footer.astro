@@ -1,5 +1,5 @@
 ---
-import { FaArrowUp, FaGithub, FaRss } from 'react-icons/fa';
+import { FaArrowUp, FaGithub, FaHeart, FaRss } from 'react-icons/fa';
 import { withBase } from '../utils/paths';
 
 const today = new Date();
@@ -21,7 +21,7 @@ const today = new Date();
       <a href="https://github.com/shane0413" target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" />GitHub</a>
       <a href={withBase('/rss.xml')}><FaRss aria-hidden="true" />RSS</a>
     </nav>
-    <span class="footer-note">Built with Astro · 用 ♥ 和咖啡维护</span>
+    <span class="footer-note">Built with Astro · 用 <FaHeart aria-hidden="true" /> 和咖啡维护</span>
   </div>
 </footer>
 <button class="back-to-top" type="button" aria-label="回到顶部" title="回到顶部">

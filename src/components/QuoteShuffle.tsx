@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { FaRedo } from 'react-icons/fa';
 import { homeQuotes } from '../config/homeQuotes';
 
 const SWITCH_MS = 180;
@@ -81,7 +82,7 @@ export default function QuoteShuffle() {
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
           >
-            换一句 ↻
+            换一句 <FaRedo aria-hidden="true" />
           </button>
         </div>
       </div>

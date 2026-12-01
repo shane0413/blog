@@ -1,4 +1,6 @@
 ---
+import { FaStar } from 'react-icons/fa';
+
 interface Props {
   category?: string;
   title?: string;
@@ -16,7 +18,7 @@ const {
 
 <div class:list={['post-cover', `post-cover-${variant}`, className]} aria-hidden="true">
   <span class="post-cover-kana">しぇーんの記録</span>
-  <span class="post-cover-star">✦</span>
+  <span class="post-cover-star"><FaStar aria-hidden="true" /></span>
   {variant === 'hero' && <span class="post-cover-mark">記録</span>}
   <span class="post-cover-category">{category}</span>
   {title && <span class="post-cover-title">{title}</span>}

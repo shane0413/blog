@@ -68,7 +68,7 @@ const tickerItems = ['Linux 折腾记录', '二次元', '网络与自托管', '�
           {[0, 1].map(() => (
             <div class="ticker-group">
               {tickerItems.map((item) => (
-                <span class="ticker-item"><i>✦</i>{item}</span>
+                <span class="ticker-item"><i aria-hidden="true"></i>{item}</span>
               ))}
             </div>
           ))}
@@ -84,7 +84,7 @@ const tickerItems = ['Linux 折腾记录', '二次元', '网络与自托管', '�
         <section class="latest-section" aria-labelledby="latest-title">
           <div class="section-heading">
             <div><span class="eyebrow">LATEST WRITING</span><h2 id="latest-title">最近写的</h2></div>
-            <a href={withBase('/blog/')}>全部文章 ↗</a>
+            <a href={withBase('/blog/')}>全部文章 <FaArrowRight aria-hidden="true" /></a>
           </div>
           <div class="latest-list">
             {posts.map((post) => (
@@ -111,7 +111,7 @@ const tickerItems = ['Linux 折腾记录', '二次元', '网络与自托管', '�
                   <h3>{post.data.title}</h3>
                   <p>{post.data.description}</p>
                 </div>
-                <span class="item-arrow" aria-hidden="true">↗</span>
+                <span class="item-arrow" aria-hidden="true"><FaArrowRight /></span>
               </a>
             ))}
           </div>
@@ -143,10 +143,10 @@ const tickerItems = ['Linux 折腾记录', '二次元', '网络与自托管', '�
           <section class="aside-panel">
             <h2 class="aside-title">EXPLORE / 探索</h2>
             <div class="aside-links">
-              <a href={withBase('/categories/')}><span>01</span>文章分类 <b>↗</b></a>
-              <a href={withBase('/tags/')}><span>02</span>标签索引 <b>↗</b></a>
-              <a href={withBase('/archive/')}><span>03</span>时间归档 <b>↗</b></a>
-              <a href={withBase('/friends/')}><span>04</span>友情链接 <b>↗</b></a>
+              <a href={withBase('/categories/')}><span>01</span>文章分类 <b><FaArrowRight aria-hidden="true" /></b></a>
+              <a href={withBase('/tags/')}><span>02</span>标签索引 <b><FaArrowRight aria-hidden="true" /></b></a>
+              <a href={withBase('/archive/')}><span>03</span>时间归档 <b><FaArrowRight aria-hidden="true" /></b></a>
+              <a href={withBase('/friends/')}><span>04</span>友情链接 <b><FaArrowRight aria-hidden="true" /></b></a>
             </div>
           </section>
 
