@@ -4,24 +4,7 @@
 /* Design tokens — warm paper, ink, vermilion. No gradient soup.               */
 /* -------------------------------------------------------------------------- */
 :root {
-  color-scheme: light;
-  --paper: #f3efe6;
-  --surface: #fffdf7;
-  --surface-2: #eae4d8;
-  --ink: #1a1714;
-  --muted: #6c665c;
-  --soft: #9a9387;
-  --line: #ded6c7;
-  --line-strong: #1a1714;
-  --accent: #e8402f;
-  --accent-strong: #c93020;
-  --accent-soft: #f8ddd7;
-  --accent-ink: #fffdf7;
-  --teal: #2c6e63;
-  --dot: rgba(26, 23, 20, 0.09);
-  --shadow-hard: 5px 5px 0 var(--ink);
-  --shadow-soft: 0 18px 44px rgba(26, 23, 20, 0.08);
-
+  /* Colour tokens live in src/themes/<skin>/theme.css. */
   --content: 1140px;
   --reading: 760px;
   --gutter: clamp(18px, 4vw, 44px);
@@ -30,9 +13,12 @@
   --radius-sm: 10px;
   --radius-pill: 999px;
 
-  --font-sans: var(--font-atkinson), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-normal: var(--font-atkinson), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-cartoon: "Baloo 2", "ZCOOL KuaiLe", var(--font-normal);
+  --font-code: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: var(--font-cartoon);
+  --font-display: var(--font-cartoon);
+  --font-mono: var(--font-cartoon);
 
   /* Motion: one easing family, three speeds. */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -43,26 +29,6 @@
   --dur-slow: 0.55s;
 
   font-family: var(--font-sans);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #121110;
-  --surface: #1b1917;
-  --surface-2: #26231f;
-  --ink: #f2ede3;
-  --muted: #a79f92;
-  --soft: #766f64;
-  --line: #322e28;
-  --line-strong: #f2ede3;
-  --accent: #ff6b57;
-  --accent-strong: #ff8f7d;
-  --accent-soft: #3a211c;
-  --accent-ink: #171310;
-  --teal: #83c7ba;
-  --dot: rgba(242, 237, 227, 0.07);
-  --shadow-hard: 5px 5px 0 #000;
-  --shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.42);
 }
 
 /* 39 — temporary Miku accent, triggered by the footer easter egg */
@@ -219,22 +185,26 @@ kbd {
 }
 .brand { display: flex; align-items: center; gap: 11px; flex: none; text-decoration: none; }
 .brand-seal {
+  position: relative;
   display: grid;
   width: 38px;
   height: 38px;
   place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #e8402f, #c93020);
+  color: #fffdf7;
+  font-family: "Baloo 2", var(--font-cartoon);
+  font-size: 22px;
+  font-weight: 800;
   line-height: 1;
-  box-shadow: 2px 2px 0 var(--ink);
-  transform: rotate(-5deg);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 253, 247, 0.3),
+    2px 2px 0 var(--ink);
+  transform: rotate(-4deg);
   transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.brand:hover .brand-seal { transform: rotate(6deg) scale(1.06); }
+.brand-seal::before { content: "S"; }
+.brand:hover .brand-seal { transform: rotate(4deg) scale(1.06); }
 .brand-text { display: flex; flex-direction: column; gap: 4px; }
 .brand-word {
   font-family: var(--font-display);
@@ -1635,12 +1605,20 @@ kbd {
 .post-tags a:hover { border-color: var(--accent); color: var(--accent-strong); }
 .title hr { margin: 24px 0 0; border: 0; border-top: 1px solid var(--line-strong); }
 
-.article-content { font-size: 16px; line-height: 1.95; }
+.article-content { font-family: var(--font-normal); font-size: 16px; line-height: 1.95; }
+/* Opt-in cartoon type for prose, across every skin (theme picker toggle). */
+:root[data-article-cartoon="on"] .article-content,
+:root[data-article-cartoon="on"] .article-content h2,
+:root[data-article-cartoon="on"] .article-content h3,
+:root[data-article-cartoon="on"] .article-content h4,
+:root[data-article-cartoon="on"] .article-content th {
+  font-family: var(--font-cartoon);
+}
 .article-content > :first-child { margin-top: 0; }
 .article-content h2,
 .article-content h3,
 .article-content h4 {
-  font-family: var(--font-display);
+  font-family: var(--font-normal);
   font-weight: 600;
   letter-spacing: -0.02em;
   scroll-margin-top: calc(var(--header-height) + 26px);
@@ -1677,20 +1655,20 @@ kbd {
   line-height: 1.7;
 }
 :root[data-theme="dark"] .article-content pre { background: #0b0a09; }
-.article-content pre code { font-family: var(--font-mono); }
+.article-content pre code { font-family: var(--font-code); }
 .article-content :not(pre) > code {
   padding: 2px 5px;
   border: 1px solid var(--line);
   border-radius: 5px;
   background: var(--surface);
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.88em;
 }
 .article-content img { border-radius: var(--radius-sm); }
 .article-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .article-content th,
 .article-content td { padding: 9px 12px; border: 1px solid var(--line); text-align: left; }
-.article-content th { background: var(--surface); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; }
+.article-content th { background: var(--surface); font-family: var(--font-normal); font-size: 12px; letter-spacing: 0.04em; }
 
 .copy-button {
   position: absolute;
@@ -2354,7 +2332,7 @@ kbd {
 .footer-links a:hover { color: var(--accent-strong); }
 .footer-links a svg { width: 12px; height: 12px; }
 .footer-note { color: var(--soft); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; }
-.footer-note svg { width: 9px; height: 9px; color: var(--accent-strong); vertical-align: -1px; }
+.footer-note svg { display: inline-block; width: 9px; height: 9px; color: currentColor; vertical-align: -1px; }
 .vocaloid-badges { display: flex; gap: 6px; margin-top: 6px; }
 .vocaloid-badge {
   min-width: 27px;
@@ -2770,3 +2748,4 @@ html.theme-switching .comments-login {
   .menu-toggle { width: 36px; height: 36px; }
   .menu-glyph { width: 15px; }
 }
+

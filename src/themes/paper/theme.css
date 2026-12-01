@@ -1,0 +1,54 @@
+/* -------------------------------------------------------------------------- */
+/* Paper · 纸墨 — the original warm paper, ink and vermilion skin             */
+/* -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --paper: #f3efe6;
+  --surface: #fffdf7;
+  --surface-2: #eae4d8;
+  --ink: #1a1714;
+  --muted: #6c665c;
+  --soft: #9a9387;
+  --line: #ded6c7;
+  --line-strong: #1a1714;
+  --accent: #e8402f;
+  --accent-strong: #c93020;
+  --accent-soft: #f8ddd7;
+  --accent-ink: #fffdf7;
+  --teal: #2c6e63;
+  --dot: rgba(26, 23, 20, 0.09);
+  --shadow-hard: 5px 5px 0 var(--ink);
+  --shadow-soft: 0 18px 44px rgba(26, 23, 20, 0.08);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121110;
+  --surface: #1b1917;
+  --surface-2: #26231f;
+  --ink: #f2ede3;
+  --muted: #a79f92;
+  --soft: #766f64;
+  --line: #322e28;
+  --line-strong: #f2ede3;
+  --accent: #ff6b57;
+  --accent-strong: #ff8f7d;
+  --accent-soft: #3a211c;
+  --accent-ink: #171310;
+  --teal: #83c7ba;
+  --dot: rgba(242, 237, 227, 0.07);
+  --shadow-hard: 5px 5px 0 #000;
+  --shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.42);
+}
+
+/* A whisper of paper grain over the whole page. */
+html[data-skin="paper"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background-image: url('./grain.svg');
+  background-size: 160px 160px;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}

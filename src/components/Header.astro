@@ -3,13 +3,14 @@ import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 import SearchDialog from './SearchDialog.astro';
 import { withBase } from '../utils/paths';
-import { FaMoon, FaRss, FaSun } from 'react-icons/fa';
+import { THEMES } from '../themes';
+import { FaPalette, FaRss } from 'react-icons/fa';
 ---
 <a class="skip-link" href="#main">跳到主要内容</a>
 <header class="site-header">
   <nav class="site-nav" aria-label="主导航">
     <a class="brand" href={withBase('/')} aria-label={SITE_TITLE}>
-      <span class="brand-seal" aria-hidden="true">S</span>
+      <span class="brand-seal" aria-hidden="true"></span>
       <span class="brand-text">
         <span class="brand-word">SHANE<span class="brand-dot">.</span></span>
         <span class="brand-kana">シェーンの個人サイト</span>
@@ -28,13 +29,22 @@ import { FaMoon, FaRss, FaSun } from 'react-icons/fa';
 
     <div class="nav-actions">
       <SearchDialog />
+      <button
+        class="theme-open"
+        type="button"
+        aria-label="主题"
+        title="主题"
+        aria-haspopup="dialog"
+        aria-controls="theme-dialog"
+        aria-expanded="false"
+        data-open-theme
+      >
+        <FaPalette aria-hidden="true" />
+        <span>主题</span>
+      </button>
       <a class="nav-icon rss-link" href={withBase('/rss.xml')} aria-label="RSS 订阅" title="RSS 订阅">
         <FaRss aria-hidden="true" />
       </a>
-      <button class="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">
-        <FaSun className="theme-icon theme-icon-sun" aria-hidden="true" />
-        <FaMoon className="theme-icon theme-icon-moon" aria-hidden="true" />
-      </button>
       <button
         class="menu-toggle"
         type="button"
@@ -53,71 +63,273 @@ import { FaMoon, FaRss, FaSun } from 'react-icons/fa';
       <HeaderLink href="/friends/" class="mobile-link">友链</HeaderLink>
       <HeaderLink href="/about/" class="mobile-link">关于</HeaderLink>
       <a class="mobile-link" href={withBase('/rss.xml')}>RSS 订阅</a>
-      <button class="mobile-theme" type="button" data-mobile-theme>
-        <span class="mobile-theme-label">切换深色模式</span>
-        <span class="mobile-theme-icon">
-          <FaSun className="theme-icon theme-icon-sun" aria-hidden="true" />
-          <FaMoon className="theme-icon theme-icon-moon" aria-hidden="true" />
-        </span>
+      <button
+        class="mobile-theme"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="theme-dialog"
+        aria-expanded="false"
+        data-open-theme
+      >
+        <span class="mobile-theme-label">主题</span>
+        <span class="mobile-theme-icon"><FaPalette aria-hidden="true" /></span>
       </button>
     </div>
     <p class="mobile-menu-note">シェーンの個人サイト · 日々の記録</p>
   </div>
 </header>
+
+<div class="decor-sakura" aria-hidden="true">
+  {Array.from({ length: 12 }).map((_, index) => (
+    <i
+      style={`--i:${index};--fall:${11 + (index % 5) * 1.8}s;--delay:${-(index * 1.7).toFixed(1)}s;--size:${10 + (index % 4) * 4}px;`}
+    ></i>
+  ))}
+</div>
+
+<div class="theme-dialog" id="theme-dialog" hidden>
+  <button class="theme-scrim" type="button" data-theme-close aria-label="关闭主题面板" tabindex="-1"></button>
+  <div class="theme-sheet" role="dialog" aria-modal="true" aria-labelledby="theme-sheet-title">
+    <div class="theme-sheet-head">
+      <div>
+        <span class="theme-sheet-kicker">APPEARANCE</span>
+        <h2 id="theme-sheet-title">选择主题</h2>
+      </div>
+      <button class="theme-close" type="button" data-theme-close aria-label="关闭">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div class="theme-options" role="radiogroup" aria-label="主题">
+      {THEMES.map((option) => (
+        <button
+          class="theme-card"
+          type="button"
+          role="radio"
+          aria-checked={option.id === 'paper' ? 'true' : 'false'}
+          data-skin-choice={option.id}
+          style={`--sw-bg:${option.swatches.bg};--sw-fg:${option.swatches.fg};--sw-accent:${option.swatches.accent};`}
+        >
+          <span class="theme-preview" data-preview={option.id} aria-hidden="true">
+            <i class="tp-nav"></i>
+            <i class="tp-title"></i>
+            <i class="tp-line"></i>
+            <i class="tp-art"></i>
+          </span>
+          <span class="theme-card-copy">
+            <strong>{option.name}</strong>
+            <small>{option.note}</small>
+          </span>
+          <span class="theme-check" aria-hidden="true">✓</span>
+        </button>
+      ))}
+    </div>
+    <div class="theme-mode">
+      <div class="theme-mode-copy">
+        <strong>深色模式</strong>
+        <small data-theme-mode-note>当前为浅色界面</small>
+      </div>
+      <button
+        class="theme-switch"
+        type="button"
+        role="switch"
+        aria-checked="false"
+        aria-label="开启深色模式"
+        data-theme-switch
+      >
+        <span class="theme-switch-thumb" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="theme-mode">
+      <div class="theme-mode-copy">
+        <strong>正文卡通字体</strong>
+        <small data-article-cartoon-note>正文当前使用卡通字体</small>
+      </div>
+      <button
+        class="theme-switch"
+        type="button"
+        role="switch"
+        aria-checked="true"
+        aria-label="关闭正文卡通字体"
+        data-article-cartoon-switch
+      >
+        <span class="theme-switch-thumb" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="theme-mode theme-font-modern">
+      <div class="theme-mode-copy">
+        <strong>极简主题卡通字体</strong>
+        <small data-modern-cartoon-note>极简主题当前使用系统字体</small>
+      </div>
+      <button
+        class="theme-switch"
+        type="button"
+        role="switch"
+        aria-checked="false"
+        aria-label="开启极简主题卡通字体"
+        data-modern-cartoon-switch
+      >
+        <span class="theme-switch-thumb" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <script>
+  import { THEME_IDS, THEME_META_COLORS } from '../themes';
+
   const root = document.documentElement;
-  const themeToggles = document.querySelectorAll<HTMLButtonElement>('.theme-toggle, [data-mobile-theme]');
 
   type ViewTransitionLike = { finished: Promise<void> };
   type ViewTransitionDocument = Document & {
     startViewTransition?: (update: () => void) => ViewTransitionLike;
   };
 
-  const applyTheme = (nextTheme: string) => {
-    root.dataset.theme = nextTheme;
-    root.style.colorScheme = nextTheme;
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = nextTheme === 'dark' ? '#121110' : '#f3efe6';
-    for (const label of document.querySelectorAll<HTMLElement>('.mobile-theme-label')) {
-      label.textContent = nextTheme === 'dark' ? '切换浅色模式' : '切换深色模式';
-    }
-    try {
-      localStorage.setItem('theme', nextTheme);
-    } catch {
-      // Theme switching still works when storage is unavailable.
+  const SKINS = THEME_IDS;
+  type Skin = (typeof THEME_IDS)[number];
+
+  const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const skinCards = [...document.querySelectorAll<HTMLButtonElement>('[data-skin-choice]')];
+  const themeDialog = document.querySelector<HTMLElement>('#theme-dialog');
+  const themeSheet = document.querySelector<HTMLElement>('.theme-sheet');
+  const themeOpeners = [...document.querySelectorAll<HTMLButtonElement>('[data-open-theme]')];
+  const themeClosers = [...document.querySelectorAll<HTMLElement>('[data-theme-close]')];
+  const modeSwitch = document.querySelector<HTMLButtonElement>('[data-theme-switch]');
+  const modeNote = document.querySelector<HTMLElement>('[data-theme-mode-note]');
+  const articleCartoonSwitch = document.querySelector<HTMLButtonElement>('[data-article-cartoon-switch]');
+  const articleCartoonNote = document.querySelector<HTMLElement>('[data-article-cartoon-note]');
+  const modernCartoonSwitch = document.querySelector<HTMLButtonElement>('[data-modern-cartoon-switch]');
+  const modernCartoonNote = document.querySelector<HTMLElement>('[data-modern-cartoon-note]');
+
+  const readSkin = (): Skin => {
+    const value = root.dataset.skin;
+    return (SKINS as readonly string[]).includes(value || '') ? (value as Skin) : 'paper';
+  };
+  const isDark = () => root.dataset.theme === 'dark';
+
+  const syncMeta = () => {
+    if (!metaTheme) return;
+    const palette = THEME_META_COLORS[readSkin()];
+    metaTheme.content = isDark() ? palette.dark : palette.light;
+  };
+
+  const syncSkinUI = () => {
+    const skin = readSkin();
+    for (const card of skinCards) {
+      const active = card.dataset.skinChoice === skin;
+      card.classList.toggle('is-active', active);
+      card.setAttribute('aria-checked', String(active));
     }
   };
 
-  for (const toggle of themeToggles) {
-    toggle.addEventListener('click', () => {
-      const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      const rect = toggle.getBoundingClientRect();
+  const syncModeUI = () => {
+    const dark = isDark();
+    modeSwitch?.setAttribute('aria-checked', String(dark));
+    modeSwitch?.setAttribute('aria-label', dark ? '关闭深色模式' : '开启深色模式');
+    if (modeNote) modeNote.textContent = dark ? '当前为深色界面' : '当前为浅色界面';
+  };
+
+  const isArticleCartoon = () => root.dataset.articleCartoon === 'on';
+  const isModernCartoon = () => root.dataset.modernCartoon === 'on';
+  const hasStoredArticleCartoon = () => {
+    try {
+      const stored = localStorage.getItem('article-cartoon');
+      return stored === 'on' || stored === 'off';
+    } catch {
+      return false;
+    }
+  };
+  const defaultArticleCartoon = (skin: Skin) => skin !== 'modern';
+
+  const syncFontUI = () => {
+    const articleOn = isArticleCartoon();
+    articleCartoonSwitch?.setAttribute('aria-checked', String(articleOn));
+    articleCartoonSwitch?.setAttribute('aria-label', articleOn ? '关闭正文卡通字体' : '开启正文卡通字体');
+    if (articleCartoonNote) {
+      articleCartoonNote.textContent = articleOn ? '正文当前使用卡通字体' : '正文当前使用系统字体';
+    }
+
+    const modernOn = isModernCartoon();
+    modernCartoonSwitch?.setAttribute('aria-checked', String(modernOn));
+    modernCartoonSwitch?.setAttribute('aria-label', modernOn ? '关闭极简主题卡通字体' : '开启极简主题卡通字体');
+    if (modernCartoonNote) {
+      modernCartoonNote.textContent = modernOn
+        ? '极简主题当前使用卡通字体'
+        : '极简主题当前使用系统字体';
+    }
+  };
+
+  const applyFontPreference = (
+    key: 'article-cartoon' | 'modern-cartoon',
+    datasetKey: 'articleCartoon' | 'modernCartoon',
+    on: boolean,
+  ) => {
+    root.dataset[datasetKey] = on ? 'on' : 'off';
+    try {
+      localStorage.setItem(key, on ? 'on' : 'off');
+    } catch {
+      // Font preferences still apply when storage is unavailable.
+    }
+    syncFontUI();
+  };
+
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const runTransition = (origin: HTMLElement | null, update: () => void) => {
+    const rect = origin?.getBoundingClientRect();
+    if (rect) {
       root.style.setProperty('--theme-x', `${rect.left + rect.width / 2}px`);
       root.style.setProperty('--theme-y', `${rect.top + rect.height / 2}px`);
-
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const doc = document as ViewTransitionDocument;
-
-      if (!reduceMotion && doc.startViewTransition) {
-        const transition = doc.startViewTransition(() => applyTheme(nextTheme));
-        transition.finished.finally(() => {
-          root.style.removeProperty('--theme-x');
-          root.style.removeProperty('--theme-y');
-        });
-      } else {
-        root.classList.add('theme-switching');
-        applyTheme(nextTheme);
-        window.setTimeout(() => root.classList.remove('theme-switching'), 500);
-      }
-    });
-  }
-
-  const syncThemeLabel = () => {
-    for (const label of document.querySelectorAll<HTMLElement>('.mobile-theme-label')) {
-      label.textContent = root.dataset.theme === 'dark' ? '切换浅色模式' : '切换深色模式';
+    }
+    const doc = document as ViewTransitionDocument;
+    if (!reducedMotion() && doc.startViewTransition) {
+      const transition = doc.startViewTransition(update);
+      transition.finished.finally(() => {
+        root.style.removeProperty('--theme-x');
+        root.style.removeProperty('--theme-y');
+      });
+    } else {
+      root.classList.add('theme-switching');
+      update();
+      window.setTimeout(() => root.classList.remove('theme-switching'), 500);
     }
   };
-  syncThemeLabel();
+
+  const applySkin = (skin: Skin, origin: HTMLElement | null) => {
+    if (skin === readSkin()) {
+      syncSkinUI();
+      return;
+    }
+    runTransition(origin, () => {
+      root.dataset.skin = skin;
+      try {
+        localStorage.setItem('skin', skin);
+      } catch {
+        // Skin switching still works when storage is unavailable.
+      }
+      syncSkinUI();
+      // Without an explicit choice, prose follows the new skin's default.
+      if (!hasStoredArticleCartoon()) {
+        root.dataset.articleCartoon = defaultArticleCartoon(skin) ? 'on' : 'off';
+        syncFontUI();
+      }
+      syncMeta();
+    });
+  };
+
+  const applyMode = (dark: boolean, origin: HTMLElement | null) => {
+    if (dark === isDark()) return;
+    runTransition(origin, () => {
+      root.dataset.theme = dark ? 'dark' : 'light';
+      root.style.colorScheme = dark ? 'dark' : 'light';
+      try {
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+      } catch {
+        // Mode switching still works when storage is unavailable.
+      }
+      syncModeUI();
+      syncMeta();
+    });
+  };
 
   const header = document.querySelector<HTMLElement>('.site-header');
   let headerTick = false;
@@ -160,4 +372,81 @@ import { FaMoon, FaRss, FaSun } from 'react-icons/fa';
   window.matchMedia('(min-width: 901px)').addEventListener('change', (event) => {
     if (event.matches) setMenu(false);
   });
+
+  let lastFocused: HTMLElement | null = null;
+
+  const openTheme = () => {
+    if (!themeDialog) return;
+    setMenu(false);
+    lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    themeDialog.hidden = false;
+    root.classList.add('theme-sheet-open');
+    for (const opener of themeOpeners) opener.setAttribute('aria-expanded', 'true');
+    syncSkinUI();
+    syncModeUI();
+    syncFontUI();
+    requestAnimationFrame(() => {
+      const target =
+        themeSheet?.querySelector<HTMLElement>('.theme-card.is-active') ??
+        themeSheet?.querySelector<HTMLElement>('.theme-close');
+      target?.focus();
+    });
+  };
+
+  const closeTheme = () => {
+    if (!themeDialog || themeDialog.hidden) return;
+    themeDialog.hidden = true;
+    root.classList.remove('theme-sheet-open');
+    for (const opener of themeOpeners) opener.setAttribute('aria-expanded', 'false');
+    lastFocused?.focus();
+  };
+
+  for (const opener of themeOpeners) opener.addEventListener('click', openTheme);
+  for (const closer of themeClosers) closer.addEventListener('click', closeTheme);
+
+  for (const card of skinCards) {
+    card.addEventListener('click', () => {
+      const skin = card.dataset.skinChoice;
+      if (skin && (SKINS as readonly string[]).includes(skin)) {
+        applySkin(skin as Skin, card);
+      }
+    });
+  }
+
+  modeSwitch?.addEventListener('click', () => applyMode(!isDark(), modeSwitch));
+  articleCartoonSwitch?.addEventListener('click', () => {
+    applyFontPreference('article-cartoon', 'articleCartoon', !isArticleCartoon());
+  });
+  modernCartoonSwitch?.addEventListener('click', () => {
+    applyFontPreference('modern-cartoon', 'modernCartoon', !isModernCartoon());
+  });
+
+  themeDialog?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeTheme();
+      return;
+    }
+    if (event.key !== 'Tab' || !themeSheet) return;
+    const focusables = [
+      ...themeSheet.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      ),
+    ];
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  syncSkinUI();
+  syncModeUI();
+  syncFontUI();
+  syncMeta();
 </script>

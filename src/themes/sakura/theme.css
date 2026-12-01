@@ -1,0 +1,253 @@
+/* -------------------------------------------------------------------------- */
+/* Sakura · 樱 — cream paper, soft pink, drifting petals                       */
+/* -------------------------------------------------------------------------- */
+:root[data-skin="sakura"] {
+  color-scheme: light;
+  --paper: #faf3f0;
+  --surface: #fffdfc;
+  --surface-2: #f6e4e2;
+  --ink: #2b1a1f;
+  --muted: #6f5a60;
+  --soft: #a08b91;
+  --line: #ecd8d7;
+  --line-strong: #2b1a1f;
+  --accent: #d9557b;
+  --accent-strong: #b13a5e;
+  --accent-soft: #fbe1e8;
+  --accent-ink: #ffffff;
+  --teal: #7a9c74;
+  --dot: rgba(43, 26, 31, 0.07);
+  --shadow-hard: 5px 5px 0 #2b1a1f;
+  --shadow-soft: 0 22px 50px -30px rgba(177, 58, 94, 0.35);
+  --radius: 20px;
+}
+:root[data-skin="sakura"][data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #140e10;
+  --surface: #1d1518;
+  --surface-2: #2b1e22;
+  --ink: #f7eef0;
+  --muted: #b09aa0;
+  --soft: #7d666c;
+  --line: #35252a;
+  --line-strong: #f7eef0;
+  --accent: #ff86a8;
+  --accent-strong: #ffb0c6;
+  --accent-soft: #3d1d28;
+  --accent-ink: #1a0c10;
+  --teal: #a9c6a2;
+  --dot: rgba(247, 238, 240, 0.07);
+  --shadow-hard: 5px 5px 0 #000;
+  --shadow-soft: 0 22px 50px -28px rgba(0, 0, 0, 0.65);
+}
+
+html[data-skin="sakura"] body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 85% 42% at 50% -10%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%),
+    radial-gradient(var(--dot) 1px, transparent 1.1px);
+  background-size: 100% 620px, 20px 20px;
+  background-repeat: no-repeat, repeat;
+  background-attachment: fixed;
+}
+
+html[data-skin="sakura"] .site-header {
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+}
+html[data-skin="sakura"] .brand-seal {
+  border-radius: 50% 12px 50% 50%;
+  background: linear-gradient(135deg, #f78ca8 0%, #d9557b 100%);
+  color: #fffdfc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 9px 20px -10px rgba(217, 85, 123, 0.8);
+  transform: rotate(-8deg);
+  font-family: "Baloo 2", var(--font-cartoon);
+  font-size: 21px;
+  font-weight: 800;
+}
+html[data-skin="sakura"] .brand-seal::before { content: "S"; }
+html[data-skin="sakura"] .brand:hover .brand-seal { transform: rotate(-2deg) scale(1.07); }
+html[data-skin="sakura"] .brand-dot { color: var(--accent); }
+html[data-skin="sakura"] .internal-links {
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--line));
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+html[data-skin="sakura"] .internal-links a.active { background: var(--accent); color: #fffdfc; }
+html[data-skin="sakura"] .nav-icon:hover,
+html[data-skin="sakura"] .theme-open:hover,
+html[data-skin="sakura"] .search-trigger:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+/* Hero */
+html[data-skin="sakura"] .eyebrow { color: var(--accent-strong); }
+html[data-skin="sakura"] .hero-copy h1 .accent::after {
+  height: 12px;
+  border-radius: 4px;
+  transform: rotate(-1.6deg);
+  background: linear-gradient(90deg, #fbc4d2, var(--accent-soft));
+}
+html[data-skin="sakura"] .hero-sub { color: color-mix(in srgb, var(--accent-strong) 40%, var(--muted)); }
+html[data-skin="sakura"] .primary-button {
+  border-color: color-mix(in srgb, var(--accent-strong) 70%, var(--ink));
+  background: linear-gradient(135deg, #ef7f9d 0%, #d9557b 100%);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent-strong) 55%, var(--ink));
+}
+html[data-skin="sakura"] .primary-button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent-strong) 55%, var(--ink));
+}
+html[data-skin="sakura"] .hero-side {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 26px 58px -32px rgba(177, 58, 94, 0.45);
+  transform: rotate(1.5deg);
+}
+html[data-skin="sakura"] .hero-side::before {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+html[data-skin="sakura"] .hero-side::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background-image: url('./petal.svg'), url('./petal.svg'), url('./petal.svg');
+  background-repeat: no-repeat;
+  background-size: 28px 28px, 20px 20px, 14px 14px;
+  background-position: right 4% top 0%, left 0% bottom 6%, right 16% bottom -2%;
+  opacity: 0.8;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+html[data-skin="sakura"] .hero-side:hover { transform: rotate(0.6deg) translateY(-4px); }
+html[data-skin="sakura"] .hero-avatar img {
+  outline-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  outline-width: 2px;
+  outline-offset: 3px;
+}
+html[data-skin="sakura"] .hero-avatar::after { background: #f78ca8; }
+html[data-skin="sakura"] .hero-status::before { background: #f78ca8; box-shadow: 0 0 0 3px color-mix(in srgb, #f78ca8 22%, transparent); }
+html[data-skin="sakura"] .hero-kana { color: color-mix(in srgb, var(--accent) 55%, var(--soft)); }
+html[data-skin="sakura"] .hero-meta { border-top-color: color-mix(in srgb, var(--accent) 18%, var(--line)); }
+
+/* Falling petals */
+.decor-sakura { display: none; }
+html[data-skin="sakura"] .decor-sakura {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.decor-sakura i {
+  position: absolute;
+  top: -8vh;
+  left: calc(var(--i) * 8.2%);
+  width: var(--size, 14px);
+  height: var(--size, 14px);
+  background: url('./petal.svg') center / contain no-repeat;
+  opacity: 0;
+  animation: sakura-fall var(--fall, 14s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+@keyframes sakura-fall {
+  0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  8% { opacity: 0.75; }
+  45% { transform: translate3d(34px, 46vh, 0) rotate(180deg); }
+  75% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate3d(-16px, 108vh, 0) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="sakura"] .decor-sakura { display: none; }
+}
+
+/* Little petal markers next to headings */
+html[data-skin="sakura"] .page-heading h1::before,
+html[data-skin="sakura"] .section-heading h2::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.4em;
+  background: url('./petal.svg') center / contain no-repeat;
+  vertical-align: 0.06em;
+  transform: rotate(-12deg);
+}
+
+/* Quote, ticker, cards */
+html[data-skin="sakura"] .ticker {
+  border-block-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 40%, var(--surface));
+}
+html[data-skin="sakura"] .ticker-group i { background: var(--accent); }
+html[data-skin="sakura"] .quote-section {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 26px 26px 26px 6px;
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent-soft) 85%, transparent);
+}
+html[data-skin="sakura"] .quote-feature p::before,
+html[data-skin="sakura"] .quote-feature p::after { color: var(--accent); }
+html[data-skin="sakura"] .filter-chip[aria-pressed="true"],
+html[data-skin="sakura"] .filter-chip[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fffdfc;
+}
+html[data-skin="sakura"] .filter-chip[aria-pressed="true"] span { color: rgba(255, 253, 252, 0.8); }
+html[data-skin="sakura"] .latest-item::before { background: linear-gradient(180deg, #f78ca8, #d9557b); }
+html[data-skin="sakura"] .latest-item:hover { background: color-mix(in srgb, var(--accent-soft) 35%, var(--surface)); }
+html[data-skin="sakura"] .latest-item:hover .item-arrow { border-color: var(--accent); background: var(--accent); color: #fffdfc; }
+
+html[data-skin="sakura"] .post-row,
+html[data-skin="sakura"] .taxonomy-card,
+html[data-skin="sakura"] .friend-card,
+html[data-skin="sakura"] .post-nav-card,
+html[data-skin="sakura"] .related-card,
+html[data-skin="sakura"] .aside-panel,
+html[data-skin="sakura"] .sidebar-card,
+html[data-skin="sakura"] .contact-strip > a,
+html[data-skin="sakura"] .contact-strip > div {
+  border-radius: 20px;
+  border-color: color-mix(in srgb, var(--accent) 14%, var(--line));
+}
+html[data-skin="sakura"] .post-row:hover,
+html[data-skin="sakura"] .taxonomy-card:hover,
+html[data-skin="sakura"] .friend-card:hover,
+html[data-skin="sakura"] .post-nav-card:hover,
+html[data-skin="sakura"] .related-card:hover,
+html[data-skin="sakura"] .contact-strip > a:hover,
+html[data-skin="sakura"] .index-links a:hover {
+  transform: translateY(-3px) rotate(-0.3deg);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  box-shadow: 0 24px 46px -30px rgba(177, 58, 94, 0.55);
+}
+html[data-skin="sakura"] .index-links a { border-radius: 20px; }
+html[data-skin="sakura"] .taxonomy-card::after { color: var(--accent); opacity: 0.32; }
+
+/* Covers get a faint petal pattern */
+html[data-skin="sakura"] .post-cover {
+  background:
+    linear-gradient(150deg, color-mix(in srgb, #f78ca8 18%, transparent), transparent 55%),
+    var(--accent-soft);
+}
+html[data-skin="sakura"] .post-cover::before {
+  background-image: url('./petal.svg');
+  background-size: 54px 54px;
+  opacity: 0.12;
+}
+html[data-skin="sakura"] .post-cover-star { color: var(--accent); }
+html[data-skin="sakura"] .post-cover-mark { color: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+html[data-skin="sakura"] .footer-links a:hover { color: var(--accent-strong); }
+html[data-skin="sakura"] .back-to-top { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+html[data-skin="sakura"] .back-to-top:hover { background: var(--accent); color: #fffdfc; }
+html[data-skin="sakura"] .vocaloid-badge.tianyi { color: var(--accent-strong); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+html[data-skin="sakura"] .vocaloid-toast[data-artist="tianyi"] { border-color: var(--accent); color: var(--accent-strong); }
+html[data-skin="sakura"] .search-dialog,
+html[data-skin="sakura"] .auth-dialog {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  box-shadow: 0 30px 70px -34px rgba(177, 58, 94, 0.5);
+}

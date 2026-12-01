@@ -1,7 +1,13 @@
 ---
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
+import '../styles/fonts.css';
 import '../styles/global.css';
+import '../styles/theme-picker.css';
+import '../themes/paper/theme.css';
+import '../themes/miku/theme.css';
+import '../themes/modern/theme.css';
+import '../themes/sakura/theme.css';
 import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
 import { SITE_TITLE } from '../consts';
@@ -24,12 +30,30 @@ const { title, description, image = FallbackImage } = Astro.props;
 	(() => {
 		document.documentElement.classList.add('js');
 		let stored = null;
-	try { stored = localStorage.getItem('theme'); } catch { /* Storage may be unavailable. */ }
+		let storedSkin = null;
+		let storedArticleCartoon = null;
+		let storedModernCartoon = null;
+		try {
+			stored = localStorage.getItem('theme');
+			storedSkin = localStorage.getItem('skin');
+			storedArticleCartoon = localStorage.getItem('article-cartoon');
+			storedModernCartoon = localStorage.getItem('modern-cartoon');
+		} catch { /* Storage may be unavailable. */ }
 		const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 		const theme = stored === 'light' || stored === 'dark'
 			? stored
 			: prefersDark ? 'dark' : 'light';
+		// Keep in sync with the theme folders in src/themes.
+		const skins = ['paper', 'miku', 'modern', 'sakura'];
+		const skin = skins.includes(storedSkin) ? storedSkin : 'paper';
 		document.documentElement.dataset.theme = theme;
+		document.documentElement.dataset.skin = skin;
+		// Article prose defaults to cartoon type, except on the modern skin.
+		const articleCartoon = storedArticleCartoon === 'on' || storedArticleCartoon === 'off'
+			? storedArticleCartoon
+			: skin === 'modern' ? 'off' : 'on';
+		document.documentElement.dataset.articleCartoon = articleCartoon;
+		document.documentElement.dataset.modernCartoon = storedModernCartoon === 'on' ? 'on' : 'off';
 		document.documentElement.style.colorScheme = theme;
 	})();
 </script>
@@ -37,13 +61,22 @@ const { title, description, image = FallbackImage } = Astro.props;
 <meta name="theme-color" content="#f3efe6" />
 <script is:inline>
 	(() => {
+		const colors = {
+			paper: { light: '#f3efe6', dark: '#121110' },
+			miku: { light: '#eaf7fb', dark: '#0b141b' },
+			modern: { light: '#ffffff', dark: '#0a0a0a' },
+			sakura: { light: '#faf3f0', dark: '#171012' },
+		};
+		const root = document.documentElement;
 		const meta = document.querySelector('meta[name="theme-color"]');
-		if (meta) meta.content = document.documentElement.dataset.theme === 'dark' ? '#121110' : '#f3efe6';
+		const palette = colors[root.dataset.skin] || colors.paper;
+		if (meta) meta.content = palette[root.dataset.theme] || palette.light;
 	})();
 </script>
-<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
-<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} />
-<link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon.png`} />
+<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg?v=2`} />
+<link rel="icon" type="image/png" sizes="64x64" href={`${import.meta.env.BASE_URL}favicon.png?v=2`} />
+<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico?v=2`} />
+<link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon.png?v=2`} />
 <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
 <link
 	rel="alternate"

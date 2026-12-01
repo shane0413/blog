@@ -1,0 +1,45 @@
+/* Baloo 2 — Fontsource, Latin subset only, woff (no woff2). */
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/baloo-2-latin-400.woff") format("woff");
+}
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/baloo-2-latin-500.woff") format("woff");
+}
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/baloo-2-latin-600.woff") format("woff");
+}
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/baloo-2-latin-700.woff") format("woff");
+}
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../assets/fonts/baloo-2-latin-800.woff") format("woff");
+}
+
+/* ZCOOL KuaiLe — full Chinese + symbols, TTF (no woff2). */
+@font-face {
+  font-family: "ZCOOL KuaiLe";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/zcool-kuaile.ttf") format("truetype");
+}
