@@ -1,14 +1,14 @@
 export const mikuTheme = {
   id: 'miku',
   name: '初音',
-  note: '青蓝未来感 · 双马尾',
+  note: '初音青 · 双马尾贴纸',
   swatches: {
-    bg: '#eaf7fb',
-    fg: '#0f1c26',
-    accent: '#2f9fe0',
+    bg: '#eef9f7',
+    fg: '#0d1b1d',
+    accent: '#39c5bb',
   },
   metaColors: {
-    light: '#eaf7fb',
-    dark: '#0b141b',
+    light: '#eef9f7',
+    dark: '#0b1315',
   },
 } as const;

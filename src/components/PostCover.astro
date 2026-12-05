@@ -4,7 +4,8 @@ import { FaStar } from 'react-icons/fa';
 interface Props {
   category?: string;
   title?: string;
-  variant?: 'thumb' | 'hero';
+  variant?: 'thumb' | 'hero' | 'card';
+  index?: number;
   class?: string;
 }
 
@@ -12,14 +13,17 @@ const {
   category = '随笔',
   title,
   variant = 'thumb',
+  index = 0,
   class: className,
 } = Astro.props;
+
+const mark = variant === 'hero' ? '記録' : variant === 'card' ? String(index + 1).padStart(2, '0') : null;
 ---
 
 <div class:list={['post-cover', `post-cover-${variant}`, className]} aria-hidden="true">
   <span class="post-cover-kana">しぇーんの記録</span>
   <span class="post-cover-star"><FaStar aria-hidden="true" /></span>
-  {variant === 'hero' && <span class="post-cover-mark">記録</span>}
+  {mark && <span class="post-cover-mark">{mark}</span>}
   <span class="post-cover-category">{category}</span>
   {title && <span class="post-cover-title">{title}</span>}
   <span class="post-cover-label">SHANE'S BLOG</span>

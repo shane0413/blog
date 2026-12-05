@@ -1,6 +1,7 @@
 ---
 title: 把功能做成体验：搜索、评论、主题与阅读细节
 description: 从全局搜索、OAuth 评论、主题切换，到阅读进度、目录高亮和代码复制，这个博客的功能实现方案与踩坑记录。
+heroImage: ../../assets/covers/features-cover.webp
 pubDate: 2026-11-28
 updatedDate: 2026-11-28
 category: 文档

@@ -1,6 +1,7 @@
 ---
 title: 从一张纸开始：这个博客的 Astro + Cloudflare 技术栈
 description: 一次完整的个人博客架构复盘：Astro 内容站、React 岛屿、Tailwind 设计系统、Cloudflare Pages 与 Workers、D1、OAuth、搜索和部署流程。
+heroImage: ../../assets/covers/tech-cover.webp
 pubDate: 2026-11-29
 updatedDate: 2026-11-29
 category: 前端

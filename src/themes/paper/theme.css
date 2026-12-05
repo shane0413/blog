@@ -16,29 +16,41 @@
   --accent-soft: #f8ddd7;
   --accent-ink: #fffdf7;
   --teal: #2c6e63;
-  --dot: rgba(26, 23, 20, 0.09);
+  --dot: rgba(26, 23, 20, 0.035);
   --shadow-hard: 5px 5px 0 var(--ink);
   --shadow-soft: 0 18px 44px rgba(26, 23, 20, 0.08);
+  --shadow-ink: var(--ink);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #121110;
-  --surface: #1b1917;
-  --surface-2: #26231f;
-  --ink: #f2ede3;
-  --muted: #a79f92;
-  --soft: #766f64;
-  --line: #322e28;
-  --line-strong: #f2ede3;
-  --accent: #ff6b57;
-  --accent-strong: #ff8f7d;
-  --accent-soft: #3a211c;
-  --accent-ink: #171310;
-  --teal: #83c7ba;
-  --dot: rgba(242, 237, 227, 0.07);
-  --shadow-hard: 5px 5px 0 #000;
-  --shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.42);
+  --paper: #131110;
+  --surface: #1a1714;
+  --surface-2: #211d18;
+  --ink: #e9e2d7;
+  --muted: #a79d90;
+  --soft: #766d62;
+  --line: #2b2620;
+  --line-strong: #433d35;
+  --accent: #d96b56;
+  --accent-strong: #ee8d79;
+  --accent-soft: #2a1a15;
+  --accent-ink: #150c09;
+  --teal: #8fbfb3;
+  --dot: rgba(233, 226, 215, 0.018);
+  --shadow-hard: 4px 4px 0 #050403;
+  --shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.36);
+  --shadow-ink: #050403;
 }
+
+/* A low warm wash, then the paper dots — no neon, no glow. */
+html[data-skin="paper"][data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 92% 46% at 50% -12%, rgba(217, 107, 86, 0.035), transparent 70%),
+    radial-gradient(var(--dot) 1px, transparent 1.1px);
+  background-size: 100% 620px, 20px 20px;
+  background-repeat: no-repeat, repeat;
+}
+html[data-skin="paper"][data-theme="dark"] body::after { opacity: 0.024; }
 
 /* A whisper of paper grain over the whole page. */
 html[data-skin="paper"] body::after {
@@ -48,7 +60,34 @@ html[data-skin="paper"] body::after {
   z-index: 70;
   background-image: url('./grain.svg');
   background-size: 160px 160px;
-  opacity: 0.05;
+  opacity: 0.032;
   mix-blend-mode: soft-light;
   pointer-events: none;
+}
+
+/* A solid header keeps the paper flat and quiet. */
+html[data-skin="paper"] .site-header {
+  background: var(--paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-skin="paper"] .site-header.is-scrolled {
+  background: var(--paper);
+  border-bottom-color: var(--line);
+  box-shadow: none;
+}
+
+/* Accent stays on buttons and navigation; icon tiles stay black. */
+html[data-skin="paper"] .internal-links a.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+html[data-skin="paper"] .filter-chip[aria-pressed="true"],
+html[data-skin="paper"] .filter-chip[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+html[data-skin="paper"] .filter-chip[aria-pressed="true"] span {
+  color: color-mix(in srgb, var(--accent-ink) 60%, transparent);
 }

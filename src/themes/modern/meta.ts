@@ -1,14 +1,14 @@
 export const modernTheme = {
   id: 'modern',
   name: '极简',
-  note: '黑白 · 液态玻璃',
+  note: '暖白 · 编辑式排版',
   swatches: {
-    bg: '#ffffff',
-    fg: '#111111',
-    accent: '#111111',
+    bg: '#f7f7f4',
+    fg: '#251f19',
+    accent: '#f48d16',
   },
   metaColors: {
-    light: '#ffffff',
-    dark: '#0a0a0a',
+    light: '#f7f7f4',
+    dark: '#171512',
   },
 } as const;

@@ -1,0 +1,150 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StoryCard from './StoryCard.astro';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+
+const categoryCounts = posts.reduce<Record<string, number>>((result, post) => {
+  const category = post.data.category || '随笔';
+  result[category] = (result[category] || 0) + 1;
+  return result;
+}, {});
+const categories = Object.keys(categoryCounts).sort((a, b) => categoryCounts[b] - categoryCounts[a]);
+---
+
+<section class="blog-shell" aria-label="文章列表">
+  <div class="blog-toolbar">
+    <div class="filter-bar" role="group" aria-label="按分类筛选文章">
+      <button class="filter-chip" type="button" data-filter="全部" aria-pressed="true">
+        全部 <span>{posts.length}</span>
+      </button>
+      {categories.map((category) => (
+        <button class="filter-chip" type="button" data-filter={category} aria-pressed="false">
+          {category} <span>{categoryCounts[category]}</span>
+        </button>
+      ))}
+    </div>
+    <p class="filter-status" data-filter-status aria-live="polite">共 {posts.length} 篇文章</p>
+  </div>
+
+  <div class="blog-stage" data-blog-stage>
+    <div class="blog-grid" data-blog-grid>
+      {posts.map((post, index) => <StoryCard post={post} index={index} />)}
+    </div>
+    <p class="empty-state" data-blog-empty hidden>这个分类下还没有文章，换一个看看吧。</p>
+  </div>
+</section>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-blog-stage]');
+  if (stage) {
+    const cards = [...stage.querySelectorAll<HTMLElement>('[data-story]')];
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const status = document.querySelector<HTMLElement>('[data-filter-status]');
+    const empty = stage.querySelector<HTMLElement>('[data-blog-empty]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let busy = false;
+    let initialized = false;
+
+    const matching = (category: string) =>
+      cards.filter((card) => category === '全部' || card.dataset.category === category);
+
+    const stop = (card: HTMLElement) => {
+      for (const animation of card.getAnimations()) animation.cancel();
+    };
+
+    const reveal = (list: HTMLElement[]) => {
+      if (reduce) return;
+      list.forEach((card, index) => {
+        stop(card);
+        card.hidden = false;
+        card.animate(
+          [
+            { opacity: 0, transform: 'translateY(12px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          {
+            duration: 420,
+            delay: Math.min(index, 8) * 40,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'backwards',
+          },
+        );
+      });
+    };
+
+    const syncControls = (active: string, list: HTMLElement[]) => {
+      for (const chip of chips) {
+        chip.setAttribute('aria-pressed', String((chip.dataset.filter || '全部') === active));
+      }
+      if (status) {
+        status.textContent =
+          active === '全部' ? `共 ${cards.length} 篇文章` : `「${active}」共 ${list.length} 篇文章`;
+      }
+      if (empty) empty.hidden = list.length > 0;
+    };
+
+    const syncUrl = (active: string) => {
+      const url = new URL(window.location.href);
+      if (active === '全部') url.searchParams.delete('category');
+      else url.searchParams.set('category', active);
+      history.replaceState({}, '', url);
+    };
+
+    const apply = async (
+      category: string,
+      options: { animate?: boolean; updateUrl?: boolean } = {},
+    ) => {
+      const { animate = true, updateUrl = true } = options;
+      const active = category || '全部';
+      const list = matching(active);
+      if (busy) return;
+      busy = true;
+
+      // First paint: the server already rendered every card; only apply the query.
+      if (!initialized) {
+        for (const card of cards) card.hidden = !list.includes(card);
+        syncControls(active, list);
+        initialized = true;
+        busy = false;
+        return;
+      }
+
+      const visible = cards.filter((card) => !card.hidden);
+      if (animate && !reduce && visible.length > 0) {
+        const outgoing = visible.map((card) =>
+          card.animate(
+            [
+              { opacity: 1, transform: 'translateY(0)' },
+              { opacity: 0, transform: 'translateY(8px)' },
+            ],
+            { duration: 150, easing: 'ease', fill: 'forwards' },
+          ),
+        );
+        await Promise.all(outgoing.map((animation) => animation.finished.catch(() => undefined)));
+        for (const card of visible) stop(card);
+      }
+
+      for (const card of cards) card.hidden = !list.includes(card);
+      reveal(list);
+
+      syncControls(active, list);
+      if (updateUrl) syncUrl(active);
+      busy = false;
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        void apply(chip.dataset.filter || '全部');
+      });
+    }
+
+    const initial = new URL(window.location.href).searchParams.get('category') || '全部';
+    void apply(initial, { animate: false, updateUrl: false });
+  }
+</script>

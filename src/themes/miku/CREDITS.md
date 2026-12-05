@@ -1,11 +1,16 @@
 # Art credit
 
-`chibi-miku.png` is a transparent-background chibi Hatsune Miku clipart used for
-this personal, non-commercial blog theme. It was downloaded from PNGKit:
+The chibi Hatsune Miku illustrations in this folder are by **みらつ / 밋다다
+(miratsu)** and are used here for this personal, non-commercial blog theme.
 
-- https://www.pngkit.com/bigpic/u2e6a9y3w7w7y3q8/
-- Direct file: https://www.pngkit.com/png/full/333-3333412_hatsune-miku-clipart-cute-chibi-chibi.png
+- Artist on X: https://x.com/miratsu169
+- Sitting chibi: https://x.com/miratsu169/status/2116130759144886710
+- Sleeping chibi: https://x.com/miratsu169/status/2115955709150105679
 
-The image is a fan illustration of Hatsune Miku (Crypton Future Media). The
-original artist is not listed on the source page. Replace it with your own
-licensed art if you redistribute the site commercially.
+Files (800×800 WebP conversions of the artist's originals):
+
+- `miku-chibi-sit.webp` — the sitting chibi used as the hero sticker.
+- `miku-chibi-sleep.webp` — the sleeping chibi used as the quote sticker.
+
+Hatsune Miku is a character by Crypton Future Media. These are fan
+illustrations; please ask the artist before reusing them outside this site.

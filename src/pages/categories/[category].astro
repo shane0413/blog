@@ -4,11 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import PostCover from '../../components/PostCover.astro';
-import PostImage from '../../components/PostImage.astro';
-import { isPlaceholderImage } from '../../utils/images';
-import { readingTime } from '../../utils/posts';
+import PostGrid from '../../components/PostGrid.astro';
 import { SITE_TITLE } from '../../consts';
 
 export async function getStaticPaths() {
@@ -54,28 +50,7 @@ const { category, categories, posts } = Astro.props;
         ))}
       </nav>
 
-      <section class="post-list">
-        {posts.map((post) => (
-          <article class="post-row" data-reveal>
-            <a href={withBase(`/blog/${post.id}/`)}>
-              {post.data.heroImage && !isPlaceholderImage(post.data.heroImage) ? (
-                <PostImage src={post.data.heroImage} alt="" width={720} height={360} class="post-image" />
-              ) : (
-                <PostCover category={post.data.category || '随笔'} />
-              )}
-              <div>
-                <div class="post-row-meta">
-                  <span>{post.data.category || '随笔'}</span>
-                  <FormattedDate date={post.data.pubDate} />
-                  <em>{readingTime(post.body)} MIN READ</em>
-                </div>
-                <h2>{post.data.title}</h2>
-                <p>{post.data.description}</p>
-              </div>
-            </a>
-          </article>
-        ))}
-      </section>
+      <PostGrid posts={posts} />
 
       <div class="about-back"><a href={withBase('/categories/')}>← 全部分类</a></div>
     </main>

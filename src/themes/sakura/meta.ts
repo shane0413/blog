@@ -9,6 +9,6 @@ export const sakuraTheme = {
   },
   metaColors: {
     light: '#faf3f0',
-    dark: '#171012',
+    dark: '#141013',
   },
 } as const;

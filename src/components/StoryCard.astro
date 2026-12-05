@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../utils/paths';
+import FormattedDate from './FormattedDate.astro';
+import PostCover from './PostCover.astro';
+import PostImage from './PostImage.astro';
+import { isPlaceholderImage } from '../utils/images';
+import { readingTime } from '../utils/posts';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  index?: number;
+}
+
+const { post, index = 0 } = Astro.props;
+const category = post.data.category || '随笔';
+const hasImage = Boolean(post.data.heroImage && !isPlaceholderImage(post.data.heroImage));
+---
+
+<article
+  class="story-card"
+  data-story
+  data-index={index}
+  data-category={category}
+  style={`--story-index:${index};`}
+>
+  <a class="story-link" href={withBase(`/blog/${post.id}/`)}>
+    <div class="story-media">
+      {hasImage ? (
+        <PostImage
+          src={post.data.heroImage!}
+          alt=""
+          width={960}
+          height={600}
+          class="story-image"
+        />
+      ) : (
+        <PostCover
+          category={category}
+          title={post.data.title}
+          variant="card"
+          index={index}
+        />
+      )}
+    </div>
+    <div class="story-copy">
+      <span class="story-cat">{category}</span>
+      <h2 class="story-title">{post.data.title}</h2>
+      <p class="story-excerpt">{post.data.description}</p>
+      <span class="story-meta">
+        <FormattedDate date={post.data.pubDate} />
+        <span class="story-sep" aria-hidden="true">·</span>
+        <span>{readingTime(post.body)} MIN READ</span>
+      </span>
+    </div>
+  </a>
+</article>

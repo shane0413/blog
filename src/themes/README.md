@@ -6,7 +6,7 @@ Each skin lives in its own folder and owns its palette, decorations and assets.
 src/themes/
 ├── index.ts              # aggregates metadata used by the picker + header script
 ├── paper/  meta.ts theme.css grain.svg
-├── miku/   meta.ts theme.css chibi-miku.png  (see CREDITS.md)
+├── miku/   meta.ts theme.css miku-chibi-*.webp  (see CREDITS.md)
 ├── modern/ meta.ts theme.css
 └── sakura/ meta.ts theme.css petal.svg
 ```
@@ -40,7 +40,9 @@ Self-hosted in `src/assets/fonts` (woff / ttf, no woff2):
 `--font-cartoon` stacks Baloo 2 then ZCOOL KuaiLe, so Latin text gets Baloo and
 Chinese gets KuaiLe. Article prose (`.article-content`) uses `--font-cartoon` by
 default (`data-article-cartoon="on"`), except on the modern skin where the default
-is off; the picker's "正文卡通字体" switch overrides it for every skin. The modern
-skin uses `--font-normal` (system fonts) by default and switches its whole page
+is off; the picker's "正文卡通字体" switch overrides it for every skin.
+
+The modern skin imports **DM Sans Variable** (display) and **Geist Variable** (UI)
+from `@fontsource-variable` in `src/styles/fonts.css`. It switches its whole page
 stack to `--font-cartoon` when `data-modern-cartoon="on"` — that switch only shows
 while the modern skin is selected.

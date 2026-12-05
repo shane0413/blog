@@ -9,6 +9,6 @@ export const paperTheme = {
   },
   metaColors: {
     light: '#f3efe6',
-    dark: '#121110',
+    dark: '#131110',
   },
 } as const;

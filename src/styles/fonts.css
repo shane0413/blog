@@ -1,3 +1,7 @@
+/* Modern skin faces — DM Sans for display, Geist for UI copy. */
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/geist/wght.css';
+
 /* Baloo 2 — Fontsource, Latin subset only, woff (no woff2). */
 @font-face {
   font-family: "Baloo 2";

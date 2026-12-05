@@ -181,39 +181,45 @@ html.theme-sheet-open { overflow: hidden; }
   transform: rotate(-6deg);
 }
 
-/* Miku: the chibi mascot. */
+/* Miku: miratsu's chibi sticker. */
 .theme-preview[data-preview="miku"] .tp-art {
-  right: 4px;
-  bottom: 3px;
-  width: 56px;
-  height: 47px;
-  background: url('../themes/miku/chibi-miku.png') center bottom / contain no-repeat;
-  filter: drop-shadow(0 6px 8px rgba(31, 157, 148, 0.25));
+  right: 6px;
+  bottom: 5px;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #ffffff;
+  border-radius: 10px;
+  background: url('../themes/miku/miku-chibi-sit.webp') center / cover no-repeat;
+  box-shadow: 0 6px 10px -6px rgba(4, 33, 31, 0.55);
+  transform: rotate(5deg);
 }
 
-/* Modern: a floating glass pill. */
+/* Modern: a warm editorial rule and a single orange mark. */
 .theme-preview[data-preview="modern"] .tp-nav {
-  background-color: rgba(255, 255, 255, 0.58);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 65%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.6),
-    0 0 0 0.5px rgba(0, 0, 0, 0.08),
-    0 4px 10px -6px rgba(0, 0, 0, 0.3);
+  background: transparent;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--sw-fg) 16%, transparent);
+}
+.theme-preview[data-preview="modern"] .tp-title {
+  width: 48%;
+  height: 5px;
+  border-radius: 0;
+  background: var(--sw-fg);
+}
+.theme-preview[data-preview="modern"] .tp-line {
+  width: 62%;
+  height: 2px;
+  border-radius: 0;
 }
 .theme-preview[data-preview="modern"] .tp-art::before {
   content: "";
   display: block;
-  width: 34px;
-  height: 16px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.62);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 70%);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    0 0 0 0.5px rgba(0, 0, 0, 0.1),
-    0 6px 14px -6px rgba(0, 0, 0, 0.3);
+  width: 32px;
+  height: 20px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--sw-accent), var(--sw-accent)) left top / 100% 4px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--sw-fg) 14%, transparent), color-mix(in srgb, var(--sw-fg) 14%, transparent)) left 10px / 100% 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--sw-fg) 14%, transparent), color-mix(in srgb, var(--sw-fg) 14%, transparent)) left 16px / 68% 2px no-repeat;
 }
 
 /* Sakura: a pair of petals. */

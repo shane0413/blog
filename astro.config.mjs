@@ -12,6 +12,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://shaneblog.pages.dev',
   integrations: [mdx(), sitemap(), react()],
+  devToolbar: { enabled: false },
 
   prefetch: {
     prefetchAll: true,

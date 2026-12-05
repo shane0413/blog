@@ -1,6 +1,7 @@
 ---
 title: 纸、墨与朱红：这个博客的设计与动效语言
 description: 从纸张质感、衬线标题、朱红强调色，到克制的滚动动效和二次元小彩蛋，聊聊这个博客的视觉系统是怎么成立的。
+heroImage: ../../assets/covers/design-cover.webp
 pubDate: 2026-11-27
 updatedDate: 2026-11-27
 category: 设计

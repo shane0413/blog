@@ -1,0 +1,14 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StoryCard from './StoryCard.astro';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+<section class="story-grid" aria-label="文章列表">
+  {posts.map((post, index) => <StoryCard post={post} index={index} />)}
+</section>

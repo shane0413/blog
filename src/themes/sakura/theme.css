@@ -19,50 +19,52 @@
   --dot: rgba(43, 26, 31, 0.07);
   --shadow-hard: 5px 5px 0 #2b1a1f;
   --shadow-soft: 0 22px 50px -30px rgba(177, 58, 94, 0.35);
+  --shadow-ink: #2b1a1f;
   --radius: 20px;
 }
 :root[data-skin="sakura"][data-theme="dark"] {
   color-scheme: dark;
-  --paper: #140e10;
-  --surface: #1d1518;
-  --surface-2: #2b1e22;
-  --ink: #f7eef0;
-  --muted: #b09aa0;
-  --soft: #7d666c;
-  --line: #35252a;
-  --line-strong: #f7eef0;
-  --accent: #ff86a8;
-  --accent-strong: #ffb0c6;
-  --accent-soft: #3d1d28;
-  --accent-ink: #1a0c10;
-  --teal: #a9c6a2;
-  --dot: rgba(247, 238, 240, 0.07);
-  --shadow-hard: 5px 5px 0 #000;
-  --shadow-soft: 0 22px 50px -28px rgba(0, 0, 0, 0.65);
+  --paper: #141013;
+  --surface: #1b161a;
+  --surface-2: #241d22;
+  --ink: #f1e8eb;
+  --muted: #b19aa2;
+  --soft: #7d6870;
+  --line: #2f2329;
+  --line-strong: #4a333d;
+  --accent: #d9829d;
+  --accent-strong: #eda6ba;
+  --accent-soft: #2e1a22;
+  --accent-ink: #1a0d12;
+  --teal: #a3c49c;
+  --dot: rgba(241, 232, 235, 0.03);
+  --shadow-hard: 4px 4px 0 #050304;
+  --shadow-soft: 0 22px 50px -36px rgba(0, 0, 0, 0.58);
+  --shadow-ink: #050304;
 }
 
 html[data-skin="sakura"] body {
   background-color: var(--paper);
-  background-image:
-    radial-gradient(ellipse 85% 42% at 50% -10%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%),
-    radial-gradient(var(--dot) 1px, transparent 1.1px);
-  background-size: 100% 620px, 20px 20px;
-  background-repeat: no-repeat, repeat;
-  background-attachment: fixed;
+  background-image: none;
+}
+html[data-skin="sakura"][data-theme="dark"] body {
+  background-image: none;
 }
 
 html[data-skin="sakura"] .site-header {
-  background: color-mix(in srgb, var(--paper) 84%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+  background: var(--paper);
+  border-bottom-color: color-mix(in srgb, var(--accent) 14%, var(--line));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 html[data-skin="sakura"] .brand-seal {
   border-radius: 50% 12px 50% 50%;
-  background: linear-gradient(135deg, #f78ca8 0%, #d9557b 100%);
+  background: var(--accent);
   color: #fffdfc;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 9px 20px -10px rgba(217, 85, 123, 0.8);
-  transform: rotate(-8deg);
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 16px -12px rgba(177, 58, 94, 0.55);
+  transform: rotate(-6deg);
   font-family: "Baloo 2", var(--font-cartoon);
   font-size: 21px;
   font-weight: 800;
@@ -71,8 +73,8 @@ html[data-skin="sakura"] .brand-seal::before { content: "S"; }
 html[data-skin="sakura"] .brand:hover .brand-seal { transform: rotate(-2deg) scale(1.07); }
 html[data-skin="sakura"] .brand-dot { color: var(--accent); }
 html[data-skin="sakura"] .internal-links {
-  border-color: color-mix(in srgb, var(--accent) 20%, var(--line));
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 16%, var(--line));
+  background: var(--surface);
 }
 html[data-skin="sakura"] .internal-links a.active { background: var(--accent); color: #fffdfc; }
 html[data-skin="sakura"] .nav-icon:hover,
@@ -85,24 +87,27 @@ html[data-skin="sakura"] .hero-copy h1 .accent::after {
   height: 12px;
   border-radius: 4px;
   transform: rotate(-1.6deg);
-  background: linear-gradient(90deg, #fbc4d2, var(--accent-soft));
+  background: var(--accent);
+  opacity: 0.22;
 }
 html[data-skin="sakura"] .hero-sub { color: color-mix(in srgb, var(--accent-strong) 40%, var(--muted)); }
 html[data-skin="sakura"] .primary-button {
-  border-color: color-mix(in srgb, var(--accent-strong) 70%, var(--ink));
-  background: linear-gradient(135deg, #ef7f9d 0%, #d9557b 100%);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent-strong) 55%, var(--ink));
+  border-color: transparent;
+  background: var(--accent);
+  color: #fffdfc;
+  box-shadow: 0 12px 24px -18px rgba(177, 58, 94, 0.45);
 }
 html[data-skin="sakura"] .primary-button:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent-strong) 55%, var(--ink));
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--accent) 88%, #ffffff);
+  box-shadow: 0 16px 28px -20px rgba(177, 58, 94, 0.5);
 }
 html[data-skin="sakura"] .hero-side {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
   border-radius: 24px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  box-shadow: 0 26px 58px -32px rgba(177, 58, 94, 0.45);
-  transform: rotate(1.5deg);
+  background: var(--surface);
+  box-shadow: 0 22px 50px -38px rgba(43, 26, 31, 0.35);
+  transform: none;
 }
 html[data-skin="sakura"] .hero-side::before {
   background: var(--accent-soft);
@@ -120,14 +125,14 @@ html[data-skin="sakura"] .hero-side::after {
   transform: rotate(-8deg);
   pointer-events: none;
 }
-html[data-skin="sakura"] .hero-side:hover { transform: rotate(0.6deg) translateY(-4px); }
+html[data-skin="sakura"] .hero-side:hover { transform: translateY(-2px); }
 html[data-skin="sakura"] .hero-avatar img {
   outline-color: color-mix(in srgb, var(--accent) 45%, var(--line));
   outline-width: 2px;
   outline-offset: 3px;
 }
-html[data-skin="sakura"] .hero-avatar::after { background: #f78ca8; }
-html[data-skin="sakura"] .hero-status::before { background: #f78ca8; box-shadow: 0 0 0 3px color-mix(in srgb, #f78ca8 22%, transparent); }
+html[data-skin="sakura"] .hero-avatar::after { background: var(--accent); }
+html[data-skin="sakura"] .hero-status::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 html[data-skin="sakura"] .hero-kana { color: color-mix(in srgb, var(--accent) 55%, var(--soft)); }
 html[data-skin="sakura"] .hero-meta { border-top-color: color-mix(in srgb, var(--accent) 18%, var(--line)); }
 
@@ -155,9 +160,9 @@ html[data-skin="sakura"] .decor-sakura {
 }
 @keyframes sakura-fall {
   0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0deg); }
-  8% { opacity: 0.75; }
+  8% { opacity: 0.55; }
   45% { transform: translate3d(34px, 46vh, 0) rotate(180deg); }
-  75% { opacity: 0.6; }
+  75% { opacity: 0.42; }
   100% { opacity: 0; transform: translate3d(-16px, 108vh, 0) rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -184,9 +189,10 @@ html[data-skin="sakura"] .ticker {
 }
 html[data-skin="sakura"] .ticker-group i { background: var(--accent); }
 html[data-skin="sakura"] .quote-section {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
   border-radius: 26px 26px 26px 6px;
-  box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent-soft) 85%, transparent);
+  background: var(--surface);
+  box-shadow: 0 22px 50px -40px rgba(43, 26, 31, 0.3);
 }
 html[data-skin="sakura"] .quote-feature p::before,
 html[data-skin="sakura"] .quote-feature p::after { color: var(--accent); }
@@ -197,7 +203,7 @@ html[data-skin="sakura"] .filter-chip[aria-current="page"] {
   color: #fffdfc;
 }
 html[data-skin="sakura"] .filter-chip[aria-pressed="true"] span { color: rgba(255, 253, 252, 0.8); }
-html[data-skin="sakura"] .latest-item::before { background: linear-gradient(180deg, #f78ca8, #d9557b); }
+html[data-skin="sakura"] .latest-item::before { background: var(--accent); }
 html[data-skin="sakura"] .latest-item:hover { background: color-mix(in srgb, var(--accent-soft) 35%, var(--surface)); }
 html[data-skin="sakura"] .latest-item:hover .item-arrow { border-color: var(--accent); background: var(--accent); color: #fffdfc; }
 
@@ -220,26 +226,22 @@ html[data-skin="sakura"] .post-nav-card:hover,
 html[data-skin="sakura"] .related-card:hover,
 html[data-skin="sakura"] .contact-strip > a:hover,
 html[data-skin="sakura"] .index-links a:hover {
-  transform: translateY(-3px) rotate(-0.3deg);
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-  box-shadow: 0 24px 46px -30px rgba(177, 58, 94, 0.55);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  box-shadow: 0 22px 44px -38px rgba(43, 26, 31, 0.35);
 }
 html[data-skin="sakura"] .index-links a { border-radius: 20px; }
 html[data-skin="sakura"] .taxonomy-card::after { color: var(--accent); opacity: 0.32; }
 
 /* Covers get a faint petal pattern */
-html[data-skin="sakura"] .post-cover {
-  background:
-    linear-gradient(150deg, color-mix(in srgb, #f78ca8 18%, transparent), transparent 55%),
-    var(--accent-soft);
-}
+html[data-skin="sakura"] .post-cover { background: var(--accent-soft); }
 html[data-skin="sakura"] .post-cover::before {
   background-image: url('./petal.svg');
   background-size: 54px 54px;
-  opacity: 0.12;
+  opacity: 0.07;
 }
 html[data-skin="sakura"] .post-cover-star { color: var(--accent); }
-html[data-skin="sakura"] .post-cover-mark { color: color-mix(in srgb, var(--accent) 18%, transparent); }
+html[data-skin="sakura"] .post-cover-mark { color: color-mix(in srgb, var(--accent) 24%, transparent); }
 
 html[data-skin="sakura"] .footer-links a:hover { color: var(--accent-strong); }
 html[data-skin="sakura"] .back-to-top { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
@@ -249,5 +251,21 @@ html[data-skin="sakura"] .vocaloid-toast[data-artist="tianyi"] { border-color: v
 html[data-skin="sakura"] .search-dialog,
 html[data-skin="sakura"] .auth-dialog {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
-  box-shadow: 0 30px 70px -34px rgba(177, 58, 94, 0.5);
+  box-shadow: 0 26px 60px -40px rgba(43, 26, 31, 0.35);
 }
+
+/* Dark finish: keep the petals, lose the pink haze. */
+html[data-skin="sakura"][data-theme="dark"] .hero-side { box-shadow: 0 26px 58px -44px #000; }
+html[data-skin="sakura"][data-theme="dark"] .post-row:hover,
+html[data-skin="sakura"][data-theme="dark"] .taxonomy-card:hover,
+html[data-skin="sakura"][data-theme="dark"] .friend-card:hover,
+html[data-skin="sakura"][data-theme="dark"] .post-nav-card:hover,
+html[data-skin="sakura"][data-theme="dark"] .related-card:hover,
+html[data-skin="sakura"][data-theme="dark"] .index-links a:hover,
+html[data-skin="sakura"][data-theme="dark"] .contact-strip > a:hover {
+  box-shadow: 0 22px 44px -38px #000;
+}
+html[data-skin="sakura"][data-theme="dark"] .search-dialog,
+html[data-skin="sakura"][data-theme="dark"] .auth-dialog { box-shadow: 0 28px 64px -46px #000; }
+html[data-skin="sakura"][data-theme="dark"] .decor-sakura { opacity: 0.6; }
+html[data-skin="sakura"][data-theme="dark"] .post-cover::before { opacity: 0.07; }
